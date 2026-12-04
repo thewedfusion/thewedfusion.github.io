@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Wed Fusion | B2B Wedding Album Design & Video Editing</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d0d0f;
+      --card: #16161a;
+      --gold: #d4af37;
+      --gold-light: #f3d98b;
+      --text: #f4f4f6;
+      --muted: #a1a1aa;
+      --border: #27272a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    h1, h2, h3, .brand { font-family: 'Playfair Display', serif; }
+
+    /* Navbar */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(13, 13, 15, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 15px 6%;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .brand { font-size: 1.5rem; color: var(--gold); letter-spacing: 0.5px; text-decoration: none; }
+    .nav-links { display: flex; gap: 22px; align-items: center; }
+    .nav-links a { color: var(--text); text-decoration: none; font-size: 0.9rem; font-weight: 500; }
+    .nav-links a:hover { color: var(--gold); }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), #b89128);
+      color: #0d0d0f !important; padding: 10px 20px; border-radius: 6px;
+      font-weight: 700 !important; text-decoration: none; display: inline-block;
+      border: none; cursor: pointer; font-size: 0.95rem;
+      transition: transform 0.2s;
+    }
+    .btn-gold:hover { transform: translateY(-2px); }
+    .btn-outline {
+      border: 1px solid var(--gold); color: var(--gold);
+      padding: 10px 20px; border-radius: 6px; font-weight: 600;
+      text-decoration: none; display: inline-block;
+    }
+    .btn-outline:hover { background: rgba(212, 175, 55, 0.1); }
+
+    /* Hero */
+    .hero { padding: 75px 6% 55px; text-align: center; max-width: 920px; margin: 0 auto; }
+    .badge {
+      display: inline-block; padding: 6px 14px; border-radius: 50px;
+      background: rgba(212, 175, 55, 0.12); color: var(--gold-light);
+      font-size: 0.8rem; font-weight: 600; letter-spacing: 1px;
+      text-transform: uppercase; margin-bottom: 20px;
+    }
+    .hero h1 { font-size: 2.8rem; line-height: 1.2; margin-bottom: 18px; }
+    .hero p { color: var(--muted); font-size: 1.08rem; max-width: 680px; margin: 0 auto 30px; }
+    .hero-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+    /* Stats */
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 18px; padding: 20px 6%; max-width: 1100px; margin: 0 auto;
+    }
+    .stat-box {
+      background: var(--card); border: 1px solid var(--border);
+      padding: 20px; border-radius: 10px; text-align: center;
+    }
+    .stat-box h3 { color: var(--gold); font-size: 1.7rem; }
+    .stat-box p { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+
+    /* Sections */
+    section { padding: 65px 6%; max-width: 1200px; margin: 0 auto; }
+    .sec-title { text-align: center; margin-bottom: 38px; }
+    .sec-title h2 { font-size: 2.1rem; margin-bottom: 8px; }
+    .sec-title p { color: var(--muted); }
+
+    /* Filter Buttons */
+    .filters { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 28px; }
+    .filter-btn {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 18px; border-radius: 50px; cursor: pointer; font-size: 0.88rem;
+    }
+    .filter-btn.active, .filter-btn:hover { background: var(--gold); color: #0d0d0f; font-weight: 600; }
+
+    /* Album Grid */
+    .gallery-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px;
+    }
+    .sheet-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; overflow: hidden; cursor: pointer; transition: transform 0.25s;
+    }
+    .sheet-card:hover { transform: translateY(-4px); border-color: var(--gold); }
+    .sheet-card img {
+      width: 100%; aspect-ratio: 3 / 1; object-fit: cover; display: block; background: #222;
+    }
+    .sheet-info { padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+    .sheet-info span { font-size: 0.85rem; color: var(--muted); }
+    .sheet-tag { color: var(--gold-light) !important; font-weight: 600; }
+
+    /* Tools / Portals Banner */
+    .portal-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 22px; margin-top: 45px;
+    }
+    .portal-box {
+      background: linear-gradient(135deg, #1b1914, #16161a);
+      border: 1px solid var(--gold); border-radius: 12px; padding: 30px;
+    }
+    .portal-box h3 { font-size: 1.4rem; color: var(--gold-light); margin-bottom: 8px; }
+    .portal-box p { color: var(--muted); font-size: 0.92rem; margin-bottom: 18px; }
+
+    /* Video Grid */
+    .video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; }
+    .video-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .video-frame {
+      position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 8px; background: #000;
+    }
+    .video-frame iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+    .video-card h4 { margin-top: 12px; font-size: 1rem; }
+    .video-card p { color: var(--muted); font-size: 0.85rem; }
+
+    /* Services */
+    .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; }
+    .service-card { background: var(--card); border: 1px solid var(--border); padding: 26px; border-radius: 10px; }
+    .service-card h3 { color: var(--gold); margin-bottom: 10px; font-size: 1.3rem; }
+    .service-card ul { list-style: none; color: var(--muted); font-size: 0.92rem; }
+    .service-card li { margin-bottom: 8px; }
+    .service-card li::before { content: "✓ "; color: var(--gold); font-weight: bold; }
+
+    /* B2B Project Submission Form */
+    .order-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 34px; max-width: 720px; margin: 0 auto;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 12px 14px; border-radius: 6px;
+      background: #0d0d0f; border: 1px solid var(--border);
+      color: var(--text); font-family: inherit; font-size: 0.95rem;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none; border-color: var(--gold);
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      display: none; position: fixed; inset: 0; z-index: 999;
+      background: rgba(0, 0, 0, 0.92); justify-content: center; align-items: center; padding: 20px;
+    }
+    .lightbox img { max-width: 95%; max-height: 85vh; border-radius: 8px; border: 1px solid var(--gold); }
+    .lightbox-close {
+      position: absolute; top: 20px; right: 30px; font-size: 2rem; color: #fff; cursor: pointer;
+    }
+
+    footer {
+      border-top: 1px solid var(--border); text-align: center;
+      padding: 40px 6%; color: var(--muted); font-size: 0.9rem;
+    }
+    footer strong { color: var(--gold); }
+
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 2rem; }
+      .nav-links a:not(.btn-gold) { display: none; }
+      .form-row { grid-template-columns: 1fr; gap: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav>
+    <a href="#" class="brand">The Wed Fusion</a>
+    <div class="nav-links">
+      <a href="#albums">Album Sheets</a>
+      <a href="#videos">Video Reels</a>
+      <a href="#services">Services</a>
+      <a href="#send-data">Send Data</a>
+      <a href="https://wa.me/918770326126?text=Hello%20The%20Wed%20Fusion,%20I%20want%20to%20enquire%20about%20B2B%20album%20design%20%26%20video%20editing." target="_blank" class="btn-gold">WhatsApp Now</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <div class="hero">
+    <span class="badge">Exclusive B2B Studio Partner • Korba & Pan-India</span>
+    <h1>Cinematic Wedding Album Design & Video Editing</h1>
+    <p>Helping wedding photographers and studios deliver stunning 12x36 album layouts and emotional wedding films on time—every single time.</p>
+    <div class="hero-btns">
+      <a href="#send-data" class="btn-gold">Send Project / Drive Link</a>
+      <a href="#albums" class="btn-outline">View 12x36 Samples</a>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat-box"><h3>5+ Years</h3><p>Industry Experience</p></div>
+    <div class="stat-box"><h3>30+ Sheets/Day</h3><p>Fast Turnaround Capacity</p></div>
+    <div class="stat-box"><h3>8-Bit sRGB</h3><p>Print-Ready Lab Calibration</p></div>
+    <div class="stat-box"><h3>100% White-Label</h3><p>Strict Studio Privacy</p></div>
+  </div>
+
+  <!-- Album Sheet Portfolio -->
+  <section id="albums">
+    <div class="sec-title">
+      <h2>12x36 Album Sheet Showcase</h2>
+      <p>Click any sheet to inspect full-width layout quality & typography</p>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn active" onclick="filterSheets('all', this)">All Sheets</button>
+      <button class="filter-btn" onclick="filterSheets('wedding', this)">Wedding</button>
+      <button class="filter-btn" onclick="filterSheets('haldi', this)">Haldi & Mehendi</button>
+      <button class="filter-btn" onclick="filterSheets('prewedding', this)">Pre-Wedding</button>
+    </div>
+
+    <div class="gallery-grid" id="gallery">
+      <div class="sheet-card" data-cat="wedding" onclick="openLightbox('sheet1.jpg')">
+        <img src="sheet1.jpg" alt="Royal Wedding 12x36 Sheet">
+        <div class="sheet-info"><span class="sheet-tag">Royal Wedding</span><span>12x36 • Zoom ↗</span></div>
+      </div>
+      <div class="sheet-card" data-cat="haldi" onclick="openLightbox('sheet2.jpg')">
+        <img src="sheet2.jpg" alt="Haldi Ceremony 12x36 Sheet">
+        <div class="sheet-info"><span class="sheet-tag">Haldi & Mehendi</span><span>12x36 • Zoom ↗</span></div>
+      </div>
+      <div class="sheet-card" data-cat="prewedding" onclick="openLightbox('sheet3.jpg')">
+        <img src="sheet3.jpg" alt="Pre-Wedding 12x36 Sheet">
+        <div class="sheet-info"><span class="sheet-tag">Pre-Wedding</span><span>12x36 • Zoom ↗</span></div>
+      </div>
+      <div class="sheet-card" data-cat="wedding" onclick="openLightbox('sheet4.jpg')">
+        <img src="sheet4.jpg" alt="Reception 12x36 Sheet">
+        <div class="sheet-info"><span class="sheet-tag">Bridal Portraits</span><span>12x36 • Zoom ↗</span></div>
+      </div>
+    </div>
+
+    <!-- Flipbook & Photo Selection Portals -->
+    <div class="portal-grid">
+      <div class="portal-box">
+        <h3>3D Interactive Album Flipbook</h3>
+        <p>Check complete page-by-page flow, cover layout, and story continuity just like a printed album.</p>
+        <!-- Apna Flipbook URL yahan '#' ki jagah daalein -->
+        <a href="#" target="_blank" class="btn-gold">Open Live Flipbook ↗</a>
+      </div>
+      <div class="portal-box">
+        <h3>Client Photo Selection Portal</h3>
+        <p>Fast, mobile-friendly photo shortlisting portal for your wedding clients—powered by The Wed Fusion.</p>
+        <!-- Apna Google Apps Script Web App URL yahan '#' ki jagah daalein -->
+        <a href="#" target="_blank" class="btn-outline">Launch Selection Portal ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Video Reels -->
+  <section id="videos">
+    <div class="sec-title">
+      <h2>Wedding Video Editing Reels</h2>
+      <p>Teasers, Cinematic Highlights & Wedding Invitations</p>
+    </div>
+    <div class="video-grid">
+      <div class="video-card">
+        <div class="video-frame">
+          <iframe src="https://www.youtube.com/embed/VIDEO_ID_1" allowfullscreen></iframe>
+        </div>
+        <h4>Cinematic Wedding Teaser</h4>
+        <p>Color graded & beat-synced storytelling edit</p>
+      </div>
+      <div class="video-card">
+        <div class="video-frame">
+          <iframe src="https://www.youtube.com/embed/VIDEO_ID_2" allowfullscreen></iframe>
+        </div>
+        <h4>Pre-Wedding Highlight Film</h4>
+        <p>Smooth transitions, sound design & LUT grading</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section id="services">
+    <div class="sec-title">
+      <h2>B2B Studio Services</h2>
+      <p>Dedicated backend post-production support for photography studios</p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card">
+        <h3>Album Designing</h3>
+        <ul>
+          <li>12x36, 12x30 & Custom Sizes</li>
+          <li>Color Correction & Skin Retouching</li>
+          <li>Print-Ready 8-Bit sRGB JPEGs</li>
+          <li>Unlimited Minor Revisions</li>
+        </ul>
+      </div>
+      <div class="service-card">
+        <h3>Video Mixing & Editing</h3>
+        <ul>
+          <li>Wedding Teasers & Highlights</li>
+          <li>Full Traditional Wedding Mixing</li>
+          <li>Save-the-Date & Invite Videos</li>
+          <li>Reels & Vertical Social Cuts</li>
+        </ul>
+      </div>
+      <div class="service-card">
+        <h3>Easy Studio Workflow</h3>
+        <ul>
+          <li>Google Drive Data Sharing</li>
+          <li>Free Client Photo Selection Portal</li>
+          <li>Digital E-Album Flipbook Included</li>
+          <li>On-Time Delivery Guarantee</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Send Project Data / Drive Link Form -->
+  <section id="send-data">
+    <div class="sec-title">
+      <h2>Submit Project / Google Drive Data</h2>
+      <p>Share your Google Drive folder link & requirements—details will open directly in WhatsApp</p>
+    </div>
+    <div class="order-box">
+      <form onsubmit="sendToWhatsApp(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Studio / Photographer Name *</label>
+            <input type="text" id="studioName" placeholder="e.g., Royal Studio Raipur" required>
+          </div>
+          <div class="form-group">
+            <label>Service Required *</label>
+            <select id="serviceType">
+              <option value="Wedding Album Design (12x36)">Wedding Album Design (12x36)</option>
+              <option value="Album Design (12x30 / Custom)">Album Design (12x30 / Custom)</option>
+              <option value="Wedding Video Teaser / Highlight">Wedding Video Teaser / Highlight</option>
+              <option value="Full Traditional Video Mixing">Full Traditional Video Mixing</option>
+              <option value="Both Album + Video Editing">Both Album + Video Editing</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Approx Sheets / Video Duration</label>
+            <input type="text" id="projectScale" placeholder="e.g., 40 Sheets / 3 Min Teaser">
+          </div>
+          <div class="form-group">
+            <label>Google Drive Folder Link (Optional)</label>
+            <input type="url" id="driveLink" placeholder="https://drive.google.com/...">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Special Instructions / Couple Name</label>
+          <textarea id="notes" rows="3" placeholder="e.g., Couple Name, album theme preference, or delivery date..."></textarea>
+        </div>
+        <button type="submit" class="btn-gold" style="width: 100%; text-align: center;">Send Project Details on WhatsApp ↗</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <span class="lightbox-close">&times;</span>
+    <img id="lightbox-img" src="" alt="Full Sheet Preview">
+  </div>
+
+  <footer>
+    <p><strong>The Wed Fusion</strong> • Awadhesh Rathore • Korba, Chhattisgarh</p>
+    <p style="margin-top: 8px;">Direct B2B Contact: +91 87703 26126</p>
+  </footer>
+
+  <script>
+    function filterSheets(category, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.sheet-card').forEach(card => {
+        card.style.display = (category === 'all' || card.dataset.cat === category) ? 'block' : 'none';
+      });
+    }
+
+    function openLightbox(src) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox').style.display = 'flex';
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').style.display = 'none';
+    }
+
+    function sendToWhatsApp(e) {
+      e.preventDefault();
+      const studio = document.getElementById('studioName').value.trim();
+      const service = document.getElementById('serviceType').value;
+      const scale = document.getElementById('projectScale').value.trim() || 'Not specified';
+      const drive = document.getElementById('driveLink').value.trim() || 'Will share shortly';
+      const notes = document.getElementById('notes').value.trim() || 'None';
+
+      const msg = `*New B2B Project Enquiry - The Wed Fusion*%0A%0A` +
+                  `*Studio:* ${encodeURIComponent(studio)}%0A` +
+                  `*Service:* ${encodeURIComponent(service)}%0A` +
+                  `*Sheets/Duration:* ${encodeURIComponent(scale)}%0A` +
+                  `*Drive Link:* ${encodeURIComponent(drive)}%0A` +
+                  `*Notes:* ${encodeURIComponent(notes)}`;
+
+      window.open(`https://wa.me/918770326126?text=${msg}`, '_blank');
+    }
+  </script>
+</body>
+</html>
