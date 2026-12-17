@@ -114,6 +114,7 @@
     }
     .placeholder-cover h3 { font-size: 1.35rem; margin-bottom: 6px; letter-spacing: 1px; }
     .placeholder-cover p { font-size: 0.85rem; color: var(--muted); }
+    .white-page { width: 100%; height: 100%; background: #ffffff; }
     #qrBox { background: #fff; padding: 14px; display: inline-block; border-radius: 10px; margin-top: 12px; }
   </style>
 </head>
@@ -243,6 +244,12 @@
       }
       pageElements.push(frontDiv);
 
+      // Left blank white endpaper after front cover
+      const frontWhite = document.createElement('div');
+      frontWhite.className = 'page';
+      frontWhite.innerHTML = `<div class="white-page"></div>`;
+      pageElements.push(frontWhite);
+
       // Inner 12x36 spreads split into Left + Right 12x18 pages
       for (const file of sheetFiles) {
         const res = await readAsImage(file);
@@ -260,6 +267,12 @@
         pageElements.push(rightDiv);
       }
 
+      // Right blank white endpaper before back cover
+      const backWhite = document.createElement('div');
+      backWhite.className = 'page';
+      backWhite.innerHTML = `<div class="white-page"></div>`;
+      pageElements.push(backWhite);
+
       // Back cover (12x18 hard)
       const backDiv = document.createElement('div');
       backDiv.className = 'page';
@@ -276,7 +289,7 @@
       pageElements.forEach(el => container.appendChild(el));
 
       pageFlip = new St.PageFlip(container, {
-        width: 480,          // 12x18 ratio (3:2)
+        width: 480,
         height: 320,
         size: 'stretch',
         minWidth: 240,
@@ -284,7 +297,7 @@
         minHeight: 160,
         maxHeight: 400,
         maxShadowOpacity: 0.55,
-        showCover: true,     // Standalone 12x18 3D front & back covers
+        showCover: true,
         mobileScrollSupport: false,
         usePortrait: false
       });
