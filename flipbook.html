@@ -125,15 +125,15 @@
   </header>
 
   <div class="panel">
-    <h2>1. Upload Cover &amp; 12&times;36 Album Sheets</h2>
-    <p class="note">Select a 12&times;18 front cover and your 12&times;36 inner spreads. Heavy print-size images are automatically resized for smooth 3D page flipping.</p>
+    <h2>1. Upload Cover &amp; Album Sheets</h2>
+    <p class="note">Select a 12&times;18 front cover and your inner sheets (12&times;18 single pages and 12&times;36 spreads are detected automatically). Heavy images are resized for smooth 3D flipping.</p>
     <div class="upload-grid">
       <div class="field">
         <label for="coverInput">Front Cover (12&times;18 JPG/PNG)</label>
         <input type="file" id="coverInput" accept="image/*" />
       </div>
       <div class="field">
-        <label for="sheetsInput">Inner Sheets (12&times;36 JPG/PNG, Multiple)</label>
+        <label for="sheetsInput">Inner Sheets (12&times;18 / 12&times;36, Multiple)</label>
         <input type="file" id="sheetsInput" accept="image/*" multiple />
       </div>
       <div class="field">
@@ -148,7 +148,7 @@
       <button type="button" onclick="nextPage()" class="outline">Next &rarr;</button>
       <button type="button" onclick="downloadVideo()">Download Flipbook Video</button>
     </div>
-    <div id="status">Ready. Select your cover and 12&times;36 sheets, then click "Build 3D Flipbook".</div>
+    <div id="status">Ready. Select your cover and sheets, then click "Build 3D Flipbook".</div>
   </div>
 
   <div class="panel">
@@ -220,8 +220,7 @@
       });
     }
 
-    async function resizeSingleImage(file, maxW = 1000) {
-      const img = await readAsImage(file);
+    async function resizeSingleImage(img, maxW = 1000) {
       const scale = Math.min(1, maxW / img.width);
       const w = Math.round(img.width * scale);
       const h = Math.round(img.height * scale);
@@ -231,42 +230,48 @@
       return await canvasToBlobUrl(c, 0.85);
     }
 
-    async function resizeAndSplitSpread(file, maxHalfW = 1000) {
+    async function processSheet(file, maxHalfW = 1000) {
       const img = await readAsImage(file);
+      const ratio = img.width / img.height;
+
+      // 12x18 single page (ratio ~1.5) -> do NOT split
+      if (ratio < 2.2) {
+        const singleUrl = await resizeSingleImage(img, maxHalfW);
+        return { isSpread: false, singleUrl, fullUrl: singleUrl };
+      }
+
+      // 12x36 spread (ratio ~3.0) -> split into Left + Right 12x18 pages
       const halfSrcW = Math.floor(img.width / 2);
       const scale = Math.min(1, maxHalfW / halfSrcW);
       const w = Math.round(halfSrcW * scale);
       const h = Math.round(img.height * scale);
 
-      // Full resized spread for video export
       const fullC = document.createElement('canvas');
       fullC.width = w * 2; fullC.height = h;
       fullC.getContext('2d').drawImage(img, 0, 0, w * 2, h);
       const fullUrl = await canvasToBlobUrl(fullC, 0.82);
 
-      // Left half
       const leftC = document.createElement('canvas');
       leftC.width = w; leftC.height = h;
       leftC.getContext('2d').drawImage(img, 0, 0, halfSrcW, img.height, 0, 0, w, h);
       const leftUrl = await canvasToBlobUrl(leftC, 0.82);
 
-      // Right half
       const rightC = document.createElement('canvas');
       rightC.width = w; rightC.height = h;
       rightC.getContext('2d').drawImage(img, halfSrcW, 0, img.width - halfSrcW, img.height, 0, 0, w, h);
       const rightUrl = await canvasToBlobUrl(rightC, 0.82);
 
-      return { leftUrl, rightUrl, fullUrl };
+      return { isSpread: true, leftUrl, rightUrl, fullUrl };
     }
 
     async function buildFlipbook() {
       const coverFile = document.getElementById('coverInput').files[0];
       const backFile = document.getElementById('backInput').files[0];
       const sheetFiles = Array.from(document.getElementById('sheetsInput').files)
-        .sort((a, b) => a.name.localeCompare(b.name));
+        .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
 
       if (!coverFile && !sheetFiles.length) {
-        statusEl.textContent = 'Please select a front cover or at least one 12x36 sheet first.';
+        statusEl.textContent = 'Please select a front cover or at least one sheet first.';
         return;
       }
 
@@ -284,7 +289,8 @@
       frontDiv.setAttribute('data-density', 'hard');
       if (coverFile) {
         statusEl.textContent = 'Optimizing front cover...';
-        loadedCoverUrl = await resizeSingleImage(coverFile, 1000);
+        const coverImg = await readAsImage(coverFile);
+        loadedCoverUrl = await resizeSingleImage(coverImg, 1000);
         frontDiv.innerHTML = `<img src="${loadedCoverUrl}" alt="Front Cover" />`;
       } else {
         frontDiv.innerHTML = `<div class="placeholder-cover"><h3>THE WED FUSION</h3><p>Wedding Album Preview</p></div>`;
@@ -297,21 +303,28 @@
       frontWhite.innerHTML = `<div class="white-page"></div>`;
       pageElements.push(frontWhite);
 
-      // Inner 12x36 spreads split into Left + Right 12x18 pages
+      // Inner sheets: auto-detect 12x18 single pages vs 12x36 spreads
       for (let i = 0; i < sheetFiles.length; i++) {
         statusEl.textContent = `Optimizing sheet ${i + 1} of ${sheetFiles.length}...`;
-        const { leftUrl, rightUrl, fullUrl } = await resizeAndSplitSpread(sheetFiles[i], 1000);
-        loadedSpreadUrls.push(fullUrl);
+        const res = await processSheet(sheetFiles[i], 1000);
+        loadedSpreadUrls.push(res.fullUrl);
 
-        const leftDiv = document.createElement('div');
-        leftDiv.className = 'page';
-        leftDiv.innerHTML = `<img src="${leftUrl}" alt="Sheet ${i + 1} Left" />`;
-        pageElements.push(leftDiv);
+        if (res.isSpread) {
+          const leftDiv = document.createElement('div');
+          leftDiv.className = 'page';
+          leftDiv.innerHTML = `<img src="${res.leftUrl}" alt="Sheet ${i + 1} Left" />`;
+          pageElements.push(leftDiv);
 
-        const rightDiv = document.createElement('div');
-        rightDiv.className = 'page';
-        rightDiv.innerHTML = `<img src="${rightUrl}" alt="Sheet ${i + 1} Right" />`;
-        pageElements.push(rightDiv);
+          const rightDiv = document.createElement('div');
+          rightDiv.className = 'page';
+          rightDiv.innerHTML = `<img src="${res.rightUrl}" alt="Sheet ${i + 1} Right" />`;
+          pageElements.push(rightDiv);
+        } else {
+          const singleDiv = document.createElement('div');
+          singleDiv.className = 'page';
+          singleDiv.innerHTML = `<img src="${res.singleUrl}" alt="Sheet ${i + 1}" />`;
+          pageElements.push(singleDiv);
+        }
       }
 
       // Right blank white endpaper before back cover
@@ -326,7 +339,8 @@
       backDiv.setAttribute('data-density', 'hard');
       if (backFile) {
         statusEl.textContent = 'Optimizing back cover...';
-        loadedBackUrl = await resizeSingleImage(backFile, 1000);
+        const backImg = await readAsImage(backFile);
+        loadedBackUrl = await resizeSingleImage(backImg, 1000);
         backDiv.innerHTML = `<img src="${loadedBackUrl}" alt="Back Cover" />`;
       } else {
         backDiv.innerHTML = `<div class="placeholder-cover"><h3>THE WED FUSION</h3><p>Designed with Love</p></div>`;
@@ -358,7 +372,7 @@
       updateCounter();
       pageFlip.on('flip', updateCounter);
 
-      statusEl.textContent = `3D Flipbook ready (${sheetFiles.length} spreads). Drag corners or click Next/Prev to flip.`;
+      statusEl.textContent = `3D Flipbook ready (${sheetFiles.length} sheets). Drag corners or click Next/Prev to flip.`;
     }
 
     function nextPage() { if (pageFlip) pageFlip.flipNext(); }
@@ -370,7 +384,7 @@
         <div class="page" data-density="hard">
           <div class="placeholder-cover">
             <h3>THE WED FUSION</h3>
-            <p>Upload Cover (12&times;18) &amp; Sheets (12&times;36)</p>
+            <p>Upload Cover (12&times;18) &amp; Sheets (12&times;18 / 12&times;36)</p>
           </div>
         </div>
         <div class="page" data-density="hard">
