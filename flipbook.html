@@ -146,7 +146,7 @@
       <button type="button" onclick="prevPage()" class="outline">&larr; Prev</button>
       <span id="pageCounter" style="min-width: 85px; text-align: center; color: var(--muted); font-size: 0.9rem;">0 / 0</span>
       <button type="button" onclick="nextPage()" class="outline">Next &rarr;</button>
-      <button type="button" onclick="downloadVideo()">Download Flipbook Video</button>
+      <button type="button" onclick="downloadVideo()">Download 3D Flipbook Video</button>
     </div>
     <div id="status">Ready. Select your cover and sheets, then click "Build 3D Flipbook".</div>
   </div>
@@ -172,9 +172,7 @@
 
   <script>
     let pageFlip = null;
-    let loadedCoverUrl = null;
-    let loadedBackUrl = null;
-    let loadedSpreadUrls = [];
+    let videoPages = []; // Exact ordered single pages for 3D video export
     let objectUrls = [];
     const statusEl = document.getElementById('status');
     const counterEl = document.getElementById('pageCounter');
@@ -220,6 +218,28 @@
       });
     }
 
+    function makeTextCoverUrl(title, subtitle) {
+      const c = document.createElement('canvas');
+      c.width = 900; c.height = 600;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, c.width, c.height);
+      g.addColorStop(0, '#1b1812');
+      g.addColorStop(1, '#0d0d10');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = 'rgba(212,175,55,0.6)';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(24, 24, c.width - 48, c.height - 48);
+      ctx.fillStyle = '#d4af37';
+      ctx.font = 'bold 48px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(title, c.width / 2, c.height / 2 - 12);
+      ctx.fillStyle = '#a0a0a8';
+      ctx.font = '24px system-ui, sans-serif';
+      ctx.fillText(subtitle, c.width / 2, c.height / 2 + 34);
+      return canvasToBlobUrl(c, 0.9);
+    }
+
     async function resizeSingleImage(img, maxW = 1000) {
       const scale = Math.min(1, maxW / img.width);
       const w = Math.round(img.width * scale);
@@ -234,22 +254,17 @@
       const img = await readAsImage(file);
       const ratio = img.width / img.height;
 
-      // 12x18 single page (ratio ~1.5) -> do NOT split
+      // 12x18 single page -> do NOT split
       if (ratio < 2.2) {
         const singleUrl = await resizeSingleImage(img, maxHalfW);
-        return { isSpread: false, singleUrl, fullUrl: singleUrl };
+        return { isSpread: false, singleUrl };
       }
 
-      // 12x36 spread (ratio ~3.0) -> split into Left + Right 12x18 pages
+      // 12x36 spread -> split into Left + Right 12x18 pages
       const halfSrcW = Math.floor(img.width / 2);
       const scale = Math.min(1, maxHalfW / halfSrcW);
       const w = Math.round(halfSrcW * scale);
       const h = Math.round(img.height * scale);
-
-      const fullC = document.createElement('canvas');
-      fullC.width = w * 2; fullC.height = h;
-      fullC.getContext('2d').drawImage(img, 0, 0, w * 2, h);
-      const fullUrl = await canvasToBlobUrl(fullC, 0.82);
 
       const leftC = document.createElement('canvas');
       leftC.width = w; leftC.height = h;
@@ -261,7 +276,7 @@
       rightC.getContext('2d').drawImage(img, halfSrcW, 0, img.width - halfSrcW, img.height, 0, 0, w, h);
       const rightUrl = await canvasToBlobUrl(rightC, 0.82);
 
-      return { isSpread: true, leftUrl, rightUrl, fullUrl };
+      return { isSpread: true, leftUrl, rightUrl };
     }
 
     async function buildFlipbook() {
@@ -276,9 +291,7 @@
       }
 
       clearOldUrls();
-      loadedSpreadUrls = [];
-      loadedCoverUrl = null;
-      loadedBackUrl = null;
+      videoPages = [];
 
       const container = resetStage();
       const pageElements = [];
@@ -290,10 +303,13 @@
       if (coverFile) {
         statusEl.textContent = 'Optimizing front cover...';
         const coverImg = await readAsImage(coverFile);
-        loadedCoverUrl = await resizeSingleImage(coverImg, 1000);
-        frontDiv.innerHTML = `<img src="${loadedCoverUrl}" alt="Front Cover" />`;
+        const frontUrl = await resizeSingleImage(coverImg, 1000);
+        frontDiv.innerHTML = `<img src="${frontUrl}" alt="Front Cover" />`;
+        videoPages.push({ type: 'img', url: frontUrl });
       } else {
+        const frontUrl = await makeTextCoverUrl('THE WED FUSION', 'Wedding Album Preview');
         frontDiv.innerHTML = `<div class="placeholder-cover"><h3>THE WED FUSION</h3><p>Wedding Album Preview</p></div>`;
+        videoPages.push({ type: 'img', url: frontUrl });
       }
       pageElements.push(frontDiv);
 
@@ -302,28 +318,31 @@
       frontWhite.className = 'page';
       frontWhite.innerHTML = `<div class="white-page"></div>`;
       pageElements.push(frontWhite);
+      videoPages.push({ type: 'white' });
 
       // Inner sheets: auto-detect 12x18 single pages vs 12x36 spreads
       for (let i = 0; i < sheetFiles.length; i++) {
         statusEl.textContent = `Optimizing sheet ${i + 1} of ${sheetFiles.length}...`;
         const res = await processSheet(sheetFiles[i], 1000);
-        loadedSpreadUrls.push(res.fullUrl);
 
         if (res.isSpread) {
           const leftDiv = document.createElement('div');
           leftDiv.className = 'page';
           leftDiv.innerHTML = `<img src="${res.leftUrl}" alt="Sheet ${i + 1} Left" />`;
           pageElements.push(leftDiv);
+          videoPages.push({ type: 'img', url: res.leftUrl });
 
           const rightDiv = document.createElement('div');
           rightDiv.className = 'page';
           rightDiv.innerHTML = `<img src="${res.rightUrl}" alt="Sheet ${i + 1} Right" />`;
           pageElements.push(rightDiv);
+          videoPages.push({ type: 'img', url: res.rightUrl });
         } else {
           const singleDiv = document.createElement('div');
           singleDiv.className = 'page';
           singleDiv.innerHTML = `<img src="${res.singleUrl}" alt="Sheet ${i + 1}" />`;
           pageElements.push(singleDiv);
+          videoPages.push({ type: 'img', url: res.singleUrl });
         }
       }
 
@@ -332,6 +351,7 @@
       backWhite.className = 'page';
       backWhite.innerHTML = `<div class="white-page"></div>`;
       pageElements.push(backWhite);
+      videoPages.push({ type: 'white' });
 
       // Back cover (12x18 hard)
       const backDiv = document.createElement('div');
@@ -340,10 +360,13 @@
       if (backFile) {
         statusEl.textContent = 'Optimizing back cover...';
         const backImg = await readAsImage(backFile);
-        loadedBackUrl = await resizeSingleImage(backImg, 1000);
-        backDiv.innerHTML = `<img src="${loadedBackUrl}" alt="Back Cover" />`;
+        const backUrl = await resizeSingleImage(backImg, 1000);
+        backDiv.innerHTML = `<img src="${backUrl}" alt="Back Cover" />`;
+        videoPages.push({ type: 'img', url: backUrl });
       } else {
+        const backUrl = await makeTextCoverUrl('THE WED FUSION', 'Designed with Love');
         backDiv.innerHTML = `<div class="placeholder-cover"><h3>THE WED FUSION</h3><p>Designed with Love</p></div>`;
+        videoPages.push({ type: 'img', url: backUrl });
       }
       pageElements.push(backDiv);
 
@@ -402,56 +425,211 @@
       counterEl.textContent = '1 / 2';
     }
 
+    function loadPageImg(entry) {
+      return new Promise(resolve => {
+        if (!entry || entry.type === 'white') {
+          const c = document.createElement('canvas');
+          c.width = 600; c.height = 400;
+          const x = c.getContext('2d');
+          x.fillStyle = '#ffffff';
+          x.fillRect(0, 0, 600, 400);
+          resolve(c);
+          return;
+        }
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = entry.url;
+      });
+    }
+
+    function drawBg(ctx, W, H) {
+      const g = ctx.createRadialGradient(W / 2, H / 2, 80, W / 2, H / 2, W * 0.7);
+      g.addColorStop(0, '#22222b');
+      g.addColorStop(1, '#09090b');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    function drawBookPage(ctx, img, x, y, w, h, side) {
+      if (!img) return;
+      ctx.save();
+      ctx.drawImage(img, x, y, w, h);
+      // Soft inner spine shadow
+      const sg = side === 'left'
+        ? ctx.createLinearGradient(x + w - 42, 0, x + w, 0)
+        : ctx.createLinearGradient(x, 0, x + 42, 0);
+      if (side === 'left') {
+        sg.addColorStop(0, 'rgba(0,0,0,0)');
+        sg.addColorStop(1, 'rgba(0,0,0,0.28)');
+      } else {
+        sg.addColorStop(0, 'rgba(0,0,0,0.28)');
+        sg.addColorStop(1, 'rgba(0,0,0,0)');
+      }
+      ctx.fillStyle = sg;
+      ctx.fillRect(side === 'left' ? x + w - 42 : x, y, 42, h);
+      ctx.restore();
+    }
+
+    // Draws a 3D turning leaf from right side (t=0) to left side (t=1)
+    function drawTurningLeaf(ctx, frontImg, backImg, cx, cy, pageW, pageH, t) {
+      const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const angle = ease * Math.PI; // 0 -> PI
+      const cos = Math.cos(angle);  // +1 -> 0 -> -1
+      const sin = Math.sin(angle);  // 0 -> +1 -> 0
+      const drawW = Math.max(2, Math.abs(cos) * pageW);
+      const lift = sin * 26;        // Subtle 3D vertical lift/perspective
+      const topY = cy - pageH / 2;
+
+      // Cast shadow on underlying spread
+      ctx.save();
+      ctx.fillStyle = `rgba(0,0,0,${0.32 * sin})`;
+      if (cos >= 0) {
+        ctx.fillRect(cx, topY, Math.min(pageW, drawW + 40 * sin), pageH);
+      } else {
+        const sx = cx - Math.min(pageW, drawW + 40 * sin);
+        ctx.fillRect(sx, topY, Math.min(pageW, drawW + 40 * sin), pageH);
+      }
+      ctx.restore();
+
+      // Perspective quad via vertical slices
+      const img = cos >= 0 ? frontImg : backImg;
+      if (!img) return;
+      const strips = 24;
+      const stripW = drawW / strips;
+      const srcW = img.width / strips;
+
+      for (let i = 0; i < strips; i++) {
+        const f = i / strips; // 0 at spine edge -> 1 at outer edge
+        const outerRatio = cos >= 0 ? f : (1 - f);
+        const yOffset = lift * outerRatio;
+        const h = pageH + yOffset * 2;
+        const y = topY - yOffset;
+        const x = cos >= 0 ? cx + i * stripW : cx - drawW + i * stripW;
+        const sx = i * srcW;
+
+        ctx.drawImage(img, sx, 0, srcW, img.height, x, y, stripW + 0.8, h);
+
+        // Dynamic light/shade across turning page
+        const shade = (cos >= 0 ? (1 - f) : f) * sin * 0.3;
+        if (shade > 0.01) {
+          ctx.fillStyle = `rgba(0,0,0,${shade})`;
+          ctx.fillRect(x, y, stripW + 0.8, h);
+        }
+      }
+
+      // Highlight edge on turning crease
+      ctx.save();
+      const edgeX = cos >= 0 ? cx + drawW - 3 : cx - drawW;
+      ctx.fillStyle = `rgba(255,255,255,${0.22 * sin})`;
+      ctx.fillRect(edgeX, topY - lift, 3, pageH + lift * 2);
+      ctx.restore();
+    }
+
     async function downloadVideo() {
-      if (!loadedCoverUrl && !loadedSpreadUrls.length) {
-        statusEl.textContent = 'Please build the flipbook with your cover or sheets first.';
+      if (videoPages.length < 2) {
+        statusEl.textContent = 'Please build the flipbook first.';
         return;
       }
-      statusEl.textContent = 'Rendering video... please keep this tab open.';
+
+      statusEl.textContent = 'Preparing 3D Flipbook video... please keep this tab open.';
       const canvas = document.getElementById('exportCanvas');
       const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      const pageW = 520, pageH = 346;
+      const cx = W / 2, cy = H / 2;
+      const leftX = cx - pageW, topY = cy - pageH / 2;
+
+      const imgs = [];
+      for (const entry of videoPages) {
+        imgs.push(await loadPageImg(entry));
+      }
+
+      // Build spreads: [null, cover], [white, 01], [02L, 02R], ..., [60, white], [back, null]
+      const spreads = [[null, imgs[0]]];
+      for (let i = 1; i < imgs.length - 1; i += 2) {
+        spreads.push([imgs[i] || null, imgs[i + 1] || null]);
+      }
+      if (imgs.length % 2 === 0) {
+        spreads.push([imgs[imgs.length - 1], null]);
+      }
+
       const mimeType = MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : 'video/webm';
       const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
-      const recorder = new MediaRecorder(canvas.captureStream(30), { mimeType });
+      const recorder = new MediaRecorder(canvas.captureStream(30), { mimeType, videoBitsPerSecond: 4500000 });
       const chunks = [];
       recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
       recorder.onstop = () => {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob(chunks, { type: mimeType }));
-        a.download = `TheWedFusion-Flipbook.${ext}`;
+        a.download = `TheWedFusion-3D-Flipbook.${ext}`;
         a.click();
-        statusEl.textContent = `Download complete: TheWedFusion-Flipbook.${ext}`;
+        statusEl.textContent = `Download complete: TheWedFusion-3D-Flipbook.${ext}`;
       };
+
+      const sleep = ms => new Promise(r => setTimeout(r, ms));
+      const drawSpread = (leftImg, rightImg) => {
+        drawBg(ctx, W, H);
+        // Book drop shadow
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.65)';
+        ctx.shadowBlur = 32;
+        ctx.shadowOffsetY = 14;
+        ctx.fillStyle = '#111';
+        if (leftImg && rightImg) ctx.fillRect(leftX, topY, pageW * 2, pageH);
+        else if (rightImg) ctx.fillRect(cx - pageW / 2, topY, pageW, pageH);
+        else if (leftImg) ctx.fillRect(cx - pageW / 2, topY, pageW, pageH);
+        ctx.restore();
+
+        if (leftImg && rightImg) {
+          drawBookPage(ctx, leftImg, leftX, topY, pageW, pageH, 'left');
+          drawBookPage(ctx, rightImg, cx, topY, pageW, pageH, 'right');
+        } else if (rightImg) {
+          ctx.drawImage(rightImg, cx - pageW / 2, topY, pageW, pageH);
+        } else if (leftImg) {
+          ctx.drawImage(leftImg, cx - pageW / 2, topY, pageW, pageH);
+        }
+      };
+
       recorder.start();
 
-      const drawFrame = (img, alpha = 1) => {
-        ctx.fillStyle = '#0c0c0e';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        const scale = Math.min((canvas.width - 100) / img.width, (canvas.height - 100) / img.height);
-        const w = img.width * scale, h = img.height * scale;
-        ctx.shadowColor = 'rgba(0,0,0,0.65)';
-        ctx.shadowBlur = 28;
-        ctx.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
-        ctx.restore();
-      };
+      // Animate through every spread with real 3D page turn
+      const totalTurns = spreads.length - 1;
+      for (let s = 0; s < spreads.length; s++) {
+        const [curL, curR] = spreads[s];
+        statusEl.textContent = `Rendering 3D page ${s + 1} of ${spreads.length}... keep tab open.`;
 
-      const urls = [];
-      if (loadedCoverUrl) urls.push(loadedCoverUrl);
-      loadedSpreadUrls.forEach(u => urls.push(u));
-      if (loadedBackUrl) urls.push(loadedBackUrl);
+        // Hold current spread
+        const holdFrames = (s === 0 || s === spreads.length - 1) ? 45 : 32;
+        for (let f = 0; f < holdFrames; f++) {
+          drawSpread(curL, curR);
+          await sleep(33);
+        }
 
-      for (const u of urls) {
-        const img = new Image();
-        img.src = u;
-        await new Promise(r => img.onload = r);
-        for (let f = 0; f < 65; f++) {
-          const alpha = f < 10 ? f / 10 : (f > 55 ? (65 - f) / 10 : 1);
-          drawFrame(img, alpha);
-          await new Promise(r => setTimeout(r, 33));
+        // Flip to next spread
+        if (s < totalTurns) {
+          const [nextL, nextR] = spreads[s + 1];
+          const flipFrames = 22;
+          for (let f = 1; f <= flipFrames; f++) {
+            const t = f / flipFrames;
+            drawBg(ctx, W, H);
+            ctx.save();
+            ctx.shadowColor = 'rgba(0,0,0,0.65)';
+            ctx.shadowBlur = 32;
+            ctx.shadowOffsetY = 14;
+            ctx.fillStyle = '#111';
+            ctx.fillRect(leftX, topY, pageW * 2, pageH);
+            ctx.restore();
+
+            if (curL) drawBookPage(ctx, curL, leftX, topY, pageW, pageH, 'left');
+            if (nextR) drawBookPage(ctx, nextR, cx, topY, pageW, pageH, 'right');
+
+            drawTurningLeaf(ctx, curR, nextL, cx, cy, pageW, pageH, t);
+            await sleep(33);
+          }
         }
       }
+
       recorder.stop();
     }
 
