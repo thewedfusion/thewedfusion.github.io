@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Flipbook & QR Studio | The Wed Fusion</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root { --bg: #0c0c0e; --surface: #15151a; --gold: #d4af37; --text: #f4f4f6; --muted: #a0a0a8; --border: #2a2a32; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 24px 5%; }
+    header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+    .brand { color: var(--gold); font-size: 1.3rem; font-weight: 700; text-decoration: none; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 22px; }
+    h2 { font-size: 1.15rem; margin-bottom: 10px; color: var(--gold); }
+    p.note { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    input[type="text"], input[type="file"] { background: #0c0c0e; color: var(--text); border: 1px solid var(--border); padding: 10px 12px; border-radius: 8px; flex: 1; min-width: 220px; }
+    button, .btn { background: var(--gold); color: #000; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; text-decoration: none; font-size: 0.92rem; }
+    button.outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .book-stage { perspective: 1800px; display: flex; justify-content: center; align-items: center; min-height: 280px; background: #08080a; border-radius: 12px; border: 1px solid var(--border); padding: 20px; overflow: hidden; margin-bottom: 14px; }
+    .book-page { width: 100%; max-width: 780px; aspect-ratio: 3/1; position: relative; transform-style: preserve-3d; transition: transform 0.8s ease; }
+    .book-page img { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; box-shadow: 0 12px 35px rgba(0,0,0,0.6); }
+    .flipping { transform: rotateY(-18deg) scale(0.98); }
+    #qrBox { background: #fff; padding: 14px; display: inline-block; border-radius: 10px; margin-top: 12px; }
+    #status { color: var(--muted); font-size: 0.9rem; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">The Wed Fusion</a>
+    <a class="btn outline" href="index.html">← View Full Portfolio</a>
+  </header>
+
+  <div class="panel">
+    <h2>1. Load 12×36 Album Sheets (3D Flipbook)</h2>
+    <p class="note">PC se sheets select karein (video download ke liye best), ya neeche direct Google Drive image link dalein.</p>
+    <div class="controls" style="margin-bottom: 12px;">
+      <input type="file" id="fileInput" accept="image/*" multiple />
+      <button onclick="prevPage()" class="outline">← Prev</button>
+      <span id="pageCounter" style="min-width: 70px; text-align: center; color: var(--muted);">0 / 0</span>
+      <button onclick="nextPage()" class="outline">Next →</button>
+      <button onclick="downloadVideo()">Download Flipbook Video</button>
+    </div>
+    <div class="controls">
+      <input type="text" id="driveLink" placeholder="Paste Google Drive public image link (optional)..." />
+      <button onclick="addDriveLink()" class="outline">+ Add Drive Link</button>
+    </div>
+    <div id="status"></div>
+  </div>
+
+  <div class="panel">
+    <div class="book-stage">
+      <div class="book-page" id="bookPage">
+        <img id="currentImg" src="" alt="Select album sheets to preview 3D Flipbook" />
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>2. Canva-style QR Code Generator</h2>
+    <p class="note">Client ka Drive album link, Flipbook link, ya website URL daal kar PNG QR download karein.</p>
+    <div class="controls">
+      <input type="text" id="qrText" value="https://thewedfusion.github.io/flipbook.html" />
+      <button onclick="generateQR()">Generate QR</button>
+      <button onclick="downloadQR()" class="outline">Download QR (PNG)</button>
+    </div>
+    <div id="qrBox"></div>
+  </div>
+
+  <canvas id="exportCanvas" width="1280" height="720" style="display:none;"></canvas>
+
+  <script>
+    let sheets = [];
+    let current = 0;
+    const statusEl = document.getElementById('status');
+    const imgEl = document.getElementById('currentImg');
+    const bookEl = document.getElementById('bookPage');
+
+    document.getElementById('fileInput').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files).sort((a, b) => a.name.localeCompare(b.name));
+      sheets = files.map(f => ({ src: URL.createObjectURL(f), local: true, name: f.name }));
+      current = 0;
+      renderSheet();
+      statusEl.textContent = `${sheets.length} sheets loaded. Ready for 3D preview & video download.`;
+    });
+
+    function addDriveLink() {
+      const raw = document.getElementById('driveLink').value.trim();
+      const match = raw.match(/\/d\/([a-zA-Z0-9_-]+)/) || raw.match(/id=([a-zA-Z0-9_-]+)/);
+      if (!match) { statusEl.textContent = 'Valid Google Drive file link paste karein.'; return; }
+      const url = `https://drive.google.com/uc?export=view&id=${match[1]}`;
+      sheets.push({ src: url, local: false, name: 'drive-sheet' });
+      current = sheets.length - 1;
+      renderSheet();
+      document.getElementById('driveLink').value = '';
+      statusEl.textContent = 'Drive image added for preview. (Video export ke liye PC upload reliable hota hai.)';
+    }
+
+    function renderSheet() {
+      if (!sheets.length) return;
+      bookEl.classList.add('flipping');
+      setTimeout(() => {
+        imgEl.src = sheets[current].src;
+        bookEl.classList.remove('flipping');
+      }, 220);
+      document.getElementById('pageCounter').textContent = `${current + 1} / ${sheets.length}`;
+    }
+
+    function nextPage() { if (sheets.length) { current = (current + 1) % sheets.length; renderSheet(); } }
+    function prevPage() { if (sheets.length) { current = (current - 1 + sheets.length) % sheets.length; renderSheet(); } }
+
+    async function downloadVideo() {
+      const localSheets = sheets.filter(s => s.local);
+      if (!localSheets.length) {
+        statusEl.textContent = 'Video download ke liye pehle PC se sheets select karein.';
+        return;
+      }
+      statusEl.textContent = 'Video render ho raha hai... tab band mat karein.';
+      const canvas = document.getElementById('exportCanvas');
+      const ctx = canvas.getContext('2d');
+      const stream = canvas.captureStream(30);
+      const mimeType = MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : 'video/webm';
+      const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+      const recorder = new MediaRecorder(stream, { mimeType });
+      const chunks = [];
+      recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: mimeType });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `TheWedFusion-Flipbook.${ext}`;
+        a.click();
+        statusEl.textContent = `Video download complete (TheWedFusion-Flipbook.${ext})!`;
+      };
+      recorder.start();
+
+      for (const s of localSheets) {
+        const img = new Image();
+        img.src = s.src;
+        await new Promise(res => img.onload = res);
+        for (let f = 0; f < 60; f++) {
+          ctx.fillStyle = '#0c0c0e';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          const scale = Math.min((canvas.width - 80) / img.width, (canvas.height - 80) / img.height);
+          const w = img.width * scale, h = img.height * scale;
+          const x = (canvas.width - w) / 2, y = (canvas.height - h) / 2;
+          ctx.drawImage(img, x, y, w, h);
+          await new Promise(r => setTimeout(r, 33));
+        }
+      }
+      recorder.stop();
+    }
+
+    function generateQR() {
+      const box = document.getElementById('qrBox');
+      box.innerHTML = '';
+      const text = document.getElementById('qrText').value.trim();
+      if (!text) return;
+      new QRCode(box, { text, width: 180, height: 180, colorDark: '#000000', colorLight: '#ffffff' });
+    }
+
+    function downloadQR() {
+      if (!document.querySelector('#qrBox canvas')) generateQR();
+      const c = document.querySelector('#qrBox canvas');
+      if (!c) return;
+      const a = document.createElement('a');
+      a.href = c.toDataURL('image/png');
+      a.download = 'TheWedFusion-QR.png';
+      a.click();
+    }
+    generateQR();
+  </script>
+</body>
+</html>
