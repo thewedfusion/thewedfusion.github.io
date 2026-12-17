@@ -168,7 +168,7 @@
     <div id="qrBox"></div>
   </div>
 
-  <canvas id="exportCanvas" width="1280" height="720" style="display:none;"></canvas>
+  <canvas id="exportCanvas" width="1920" height="1080" style="display:none;"></canvas>
 
   <script>
     let pageFlip = null;
@@ -536,7 +536,7 @@
       const canvas = document.getElementById('exportCanvas');
       const ctx = canvas.getContext('2d');
       const W = canvas.width, H = canvas.height;
-      const pageW = 520, pageH = 346;
+      const pageW = 860, pageH = 573;
       const cx = W / 2, cy = H / 2;
       const leftX = cx - pageW, topY = cy - pageH / 2;
 
@@ -556,7 +556,7 @@
 
       const mimeType = MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : 'video/webm';
       const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
-      const recorder = new MediaRecorder(canvas.captureStream(30), { mimeType, videoBitsPerSecond: 4500000 });
+      const recorder = new MediaRecorder(canvas.captureStream(30), { mimeType, videoBitsPerSecond: 8000000 });
       const chunks = [];
       recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
       recorder.onstop = () => {
@@ -652,6 +652,65 @@
 
     initDefaultCover();
     generateQR();
+  </script>
+
+  <script>
+    // --- Google Drive Client Link Mode (?folder=DRIVE_FOLDER_ID) ---
+    const DRIVE_API_URL = 'PASTE_YOUR_NEW_APPS_SCRIPT_WEB_APP_URL_HERE';
+
+    (async function autoLoadFromDrive() {
+      const params = new URLSearchParams(window.location.search);
+      const folderId = params.get('folder');
+      if (!folderId || DRIVE_API_URL.includes('PASTE_YOUR')) return;
+
+      // Client mode me upload fields aur QR panel hide kar dein
+      const panels = document.querySelectorAll('.panel');
+      if (panels[0]) panels[0].querySelector('.upload-grid').style.display = 'none';
+      if (panels[2]) panels[2].style.display = 'none';
+
+      const status = document.getElementById('status');
+      status.textContent = 'Loading wedding album from Google Drive...';
+
+      try {
+        const listRes = await fetch(`${DRIVE_API_URL}?folder=${encodeURIComponent(folderId)}`);
+        const listData = await listRes.json();
+        if (!listData.ok || !listData.files.length) {
+          status.textContent = 'Album folder empty or not shared publicly.';
+          return;
+        }
+
+        const fetchFileAsFileObj = async (item) => {
+          const res = await fetch(`${DRIVE_API_URL}?action=img&id=${encodeURIComponent(item.id)}`);
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error);
+          const blob = await (await fetch(data.dataUrl)).blob();
+          return new File([blob], item.name, { type: blob.type });
+        };
+
+        const coverItem = listData.files.find(f => /^0?fc\b/i.test(f.name));
+        const backItem  = listData.files.find(f => /^0?bc\b/i.test(f.name));
+        const sheetItems = listData.files.filter(f => f !== coverItem && f !== backItem);
+
+        const dtCover = new DataTransfer();
+        if (coverItem) dtCover.items.add(await fetchFileAsFileObj(coverItem));
+        document.getElementById('coverInput').files = dtCover.files;
+
+        const dtBack = new DataTransfer();
+        if (backItem) dtBack.items.add(await fetchFileAsFileObj(backItem));
+        document.getElementById('backInput').files = dtBack.files;
+
+        const dtSheets = new DataTransfer();
+        for (let i = 0; i < sheetItems.length; i++) {
+          status.textContent = `Downloading page ${i + 1} of ${sheetItems.length} from Drive...`;
+          dtSheets.items.add(await fetchFileAsFileObj(sheetItems[i]));
+        }
+        document.getElementById('sheetsInput').files = dtSheets.files;
+
+        if (typeof buildFlipbook === 'function') buildFlipbook();
+      } catch (err) {
+        status.textContent = 'Could not load Drive album: ' + err.message;
+      }
+    })();
   </script>
 </body>
 </html>
