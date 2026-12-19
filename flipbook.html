@@ -678,15 +678,75 @@
       box.innerHTML = '';
       const text = document.getElementById('qrText').value.trim();
       if (!text) return;
-      new QRCode(box, { text, width: 180, height: 180, colorDark: '#000000', colorLight: '#ffffff' });
+      new QRCode(box, {
+        text,
+        width: 300,
+        height: 300,
+        colorDark: '#111111',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
     }
+
     function downloadQR() {
       if (!document.querySelector('#qrBox canvas')) generateQR();
-      const c = document.querySelector('#qrBox canvas');
-      if (!c) return;
+      const qrCanvas = document.querySelector('#qrBox canvas');
+      if (!qrCanvas) return;
+
+      // Print-ready branded QR card (800 x 1020 px)
+      const card = document.createElement('canvas');
+      card.width = 800;
+      card.height = 1020;
+      const ctx = card.getContext('2d');
+
+      // Dark luxury background
+      ctx.fillStyle = '#0e0e12';
+      ctx.fillRect(0, 0, card.width, card.height);
+
+      // Gold double border
+      ctx.strokeStyle = '#d4af37';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(28, 28, card.width - 56, card.height - 56);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
+      ctx.strokeRect(42, 42, card.width - 84, card.height - 84);
+
+      // Brand Title
+      ctx.fillStyle = '#d4af37';
+      ctx.font = 'bold 46px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('THE WED FUSION', card.width / 2, 128);
+
+      // Subtitle
+      ctx.fillStyle = '#d4d4dc';
+      ctx.font = '24px system-ui, sans-serif';
+      ctx.fillText('SCAN FOR 3D WEDDING ALBUM', card.width / 2, 178);
+
+      // White card with proper quiet zone for fast scanning
+      const qrBoxSize = 560;
+      const qrBoxX = (card.width - qrBoxSize) / 2;
+      const qrBoxY = 230;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.roundRect(qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 24);
+      ctx.fill();
+
+      // Draw crisp QR inside white box (with 40px padding)
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(qrCanvas, qrBoxX + 40, qrBoxY + 40, qrBoxSize - 80, qrBoxSize - 80);
+
+      // Footer line
+      ctx.fillStyle = '#a0a0a8';
+      ctx.font = '22px system-ui, sans-serif';
+      ctx.fillText('Open Camera & Scan to Flip Pages', card.width / 2, 865);
+
+      ctx.fillStyle = '#d4af37';
+      ctx.font = '20px system-ui, sans-serif';
+      ctx.fillText('thewedfusion.github.io', card.width / 2, 920);
+
       const a = document.createElement('a');
-      a.href = c.toDataURL('image/png');
-      a.download = 'TheWedFusion-QR.png';
+      a.href = card.toDataURL('image/png');
+      a.download = 'TheWedFusion-Branded-QR.png';
       a.click();
     }
 
