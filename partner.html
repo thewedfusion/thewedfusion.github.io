@@ -98,12 +98,17 @@
     .mockup-page img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
     .find-box {
       background: #1c1c22; border: 1px solid var(--border-soft);
-      border-radius: 12px; padding: 12px; display: flex; gap: 8px; flex-wrap: wrap;
+      border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
     }
     .find-box input {
-      flex: 1; min-width: 140px; background: #0c0c0f; border: 1px solid var(--border-soft);
-      color: #fff; padding: 9px 12px; border-radius: 8px; font-size: 0.85rem;
+      width: 100%; background: #0c0c0f; border: 1px solid var(--border-soft);
+      color: #fff; padding: 10px 12px; border-radius: 8px; font-size: 0.85rem;
     }
+    .portal-btns {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    @media (max-width: 480px) { .portal-btns { grid-template-columns: 1fr; } }
+    .portal-btns button { justify-content: center; width: 100%; }
     .hero-copy .pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
     @media (max-width: 900px) { .hero-copy .pills { justify-content: center; } }
     .hero-copy h1 {
@@ -244,8 +249,11 @@
         </div>
       </div>
       <div class="find-box">
-        <input type="text" id="licenseInput" placeholder="Enter your Studio License Key..." />
-        <button class="btn-gold" onclick="openWithKey()">Open Portal</button>
+        <input type="text" id="licenseInput" placeholder="Enter your Studio License Key (e.g. DEMO2027)..." />
+        <div class="portal-btns">
+          <button class="btn-gold" onclick="openFlipbookWithKey()">📖 3D Flipbook</button>
+          <button class="btn-outline" onclick="openSelectionWithKey()">🖼️ Photo Selection</button>
+        </div>
       </div>
     </div>
 
@@ -445,13 +453,24 @@
   </footer>
 
   <script>
-    function openWithKey() {
+    const PHOTO_SELECTION_URL = 'https://script.google.com/macros/s/AKfycbxFTwN23Ce0bkcGtEQGAcTYZfKChCJDg3l5mISzm8ohE9OkTMwq-Pm8NQeO9K1pBqTnjA/exec';
+
+    function openFlipbookWithKey() {
       const key = document.getElementById('licenseInput').value.trim();
       if (!key) {
         alert('Please enter your Studio License Key');
         return;
       }
       window.location.href = `studio-flipbook.html?key=${encodeURIComponent(key)}`;
+    }
+
+    function openSelectionWithKey() {
+      const key = document.getElementById('licenseInput').value.trim();
+      if (!key) {
+        alert('Please enter your Studio License Key');
+        return;
+      }
+      window.open(`${PHOTO_SELECTION_URL}?key=${encodeURIComponent(key)}`, '_blank');
     }
   </script>
 </body>
