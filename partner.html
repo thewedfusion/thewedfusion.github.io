@@ -142,6 +142,18 @@
     .feat-card p { color: var(--muted); font-size: 0.88rem; }
 
     /* Pricing */
+    .free-trial-banner {
+      background: linear-gradient(90deg, rgba(245,197,66,0.14) 0%, rgba(24,24,30,0.95) 100%);
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
     .price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 22px; }
     .price-card {
       background: var(--surface); border: 1px solid var(--border-soft);
@@ -152,6 +164,7 @@
       background: linear-gradient(180deg, #1b1811 0%, #121216 100%);
     }
     .price-val { font-size: 2rem; font-weight: 800; color: var(--gold); margin: 10px 0 4px; }
+    .price-strike { font-size: 0.95rem; color: var(--muted); text-decoration: line-through; font-weight: 500; }
     .price-sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 18px; }
     .price-list { list-style: none; color: var(--muted); font-size: 0.88rem; margin-bottom: 24px; }
     .price-list li { margin-bottom: 9px; padding-left: 18px; position: relative; }
@@ -211,7 +224,7 @@
     </nav>
     <div class="nav-btns">
       <a class="btn-outline" href="https://wa.me/918770326126?text=Hello%2C%20I%20already%20have%20a%20Studio%20License%20Key." target="_blank">Login</a>
-      <a class="btn-gold" href="https://wa.me/918770326126?text=Hello%2C%20I%20want%20a%20Free%20Trial%20for%20White-Label%203D%20Flipbook%20%26%20Photo%20Selection." target="_blank">Join Free Trial</a>
+      <a class="btn-gold" href="https://wa.me/918770326126?text=Hello%2C%20I%20want%20to%20start%20the%207-Day%20Free%20Trial%20for%20my%20studio." target="_blank">Join Free Trial</a>
     </div>
   </header>
 
@@ -295,15 +308,27 @@
 
   <section id="pricing">
     <div class="sec-head">
-      <div class="sec-label">SIMPLE PLANS</div>
-      <h2>Transparent pricing for photographers</h2>
-      <p>Start with 1 event or unlock unlimited access for the entire wedding season</p>
+      <div class="sec-label">LAUNCH OFFERS &amp; PLANS</div>
+      <h2>Pocket-friendly pricing for studios</h2>
+      <p>Try it free for 7 days, test a single wedding for ₹49, or lock in the ₹999 yearly offer</p>
     </div>
+
+    <!-- Free Trial Offer Banner -->
+    <div class="free-trial-banner">
+      <div>
+        <span class="pill-gold">FREE TRIAL OFFER</span>
+        <h3 style="margin-top: 8px; font-size: 1.2rem;">Try Free for 7 Days — <span style="color: var(--gold);">₹0</span></h3>
+        <p style="color: var(--muted); font-size: 0.88rem; margin-top: 4px;">1 Demo 3D Flipbook + Branded QR + Client Photo Selection test karein — bina kisi payment ke.</p>
+      </div>
+      <a class="btn-gold" href="https://wa.me/918770326126?text=Hello%2C%20I%20want%20to%20start%20the%207-Day%20Free%20Trial%20for%20my%20studio." target="_blank">Start Free Trial →</a>
+    </div>
+
     <div class="price-grid">
       <div class="price-card">
         <div>
-          <h3>Trial / Per-Event</h3>
-          <div class="price-val">₹249</div>
+          <span class="pill-gold">TRY ONE WEDDING</span>
+          <h3 style="margin-top:8px;">Single Event Pass</h3>
+          <div class="price-val">₹49 <span class="price-strike">₹149</span></div>
           <div class="price-sub">per wedding event</div>
           <ul class="price-list">
             <li>1 3D Flipbook + Branded QR</li>
@@ -311,14 +336,15 @@
             <li>Your Studio Name &amp; Contact</li>
           </ul>
         </div>
-        <a class="btn-outline" style="justify-content:center;" href="https://wa.me/918770326126?text=Hello%2C%20I%20want%20the%20Per-Event%20(Rs%20249)%20plan." target="_blank">Start on WhatsApp</a>
+        <a class="btn-outline" style="justify-content:center;" href="https://wa.me/918770326126?text=Hello%2C%20I%20want%20the%20Single%20Event%20Pass%20(Rs%2049)." target="_blank">Try for ₹49 on WhatsApp</a>
       </div>
+
       <div class="price-card featured">
         <div>
-          <span class="pill-gold">MOST POPULAR</span>
+          <span class="pill-gold">LAUNCH OFFER • FIRST 25 STUDIOS</span>
           <h3 style="margin-top:8px;">Yearly Studio Pro</h3>
-          <div class="price-val">₹4,999</div>
-          <div class="price-sub">per year (best value)</div>
+          <div class="price-val">₹999 <span class="price-strike">₹2,999</span></div>
+          <div class="price-sub">per year (just ~₹83/month)</div>
           <ul class="price-list">
             <li>Unlimited 3D Flipbooks &amp; QR Cards</li>
             <li>Unlimited Client Photo Selection</li>
@@ -326,20 +352,21 @@
             <li>Priority WhatsApp Support</li>
           </ul>
         </div>
-        <a class="btn-gold" style="justify-content:center;" href="https://wa.me/918770326126?text=Hello%2C%20I%20want%20the%20Yearly%20Studio%20Pro%20(Rs%204999)%20plan." target="_blank">Get Yearly Pro →</a>
+        <a class="btn-gold" style="justify-content:center;" href="https://wa.me/918770326126?text=Hello%2C%20I%20want%20the%20Launch%20Offer%20Yearly%20Studio%20Pro%20(Rs%20999)%20plan." target="_blank">Claim ₹999 Offer →</a>
       </div>
+
       <div class="price-card">
         <div>
           <h3>Monthly Studio</h3>
-          <div class="price-val">₹899</div>
+          <div class="price-val">₹199 <span class="price-strike">₹499</span></div>
           <div class="price-sub">per month</div>
           <ul class="price-list">
-            <li>Up to 15 Flipbooks + QR Codes</li>
+            <li>Up to 10 Flipbooks + QR Codes</li>
             <li>Unlimited Photo Selection</li>
             <li>White-Label Studio Branding</li>
           </ul>
         </div>
-        <a class="btn-outline" style="justify-content:center;" href="https://wa.me/918770326126?text=Hello%2C%20I%20want%20the%20Monthly%20Studio%20(Rs%20899)%20plan." target="_blank">Start Monthly</a>
+        <a class="btn-outline" style="justify-content:center;" href="https://wa.me/918770326126?text=Hello%2C%20I%20want%20the%20Monthly%20Studio%20(Rs%20199)%20plan." target="_blank">Start Monthly</a>
       </div>
     </div>
   </section>
