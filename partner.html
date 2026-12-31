@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Wed Fusion | White-Label 3D Flipbook, QR & Photo Selection for Studios</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #08080a;
+      --surface: #121216;
+      --surface-2: #18181e;
+      --gold: #f5c542;
+      --gold-dim: #d4af37;
+      --text: #f5f5f7;
+      --muted: #9e9eab;
+      --border: rgba(245, 197, 66, 0.22);
+      --border-soft: #26262e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(245, 197, 66, 0.08), transparent 40%),
+        radial-gradient(circle at 80% 10%, rgba(245, 197, 66, 0.07), transparent 35%),
+        radial-gradient(rgba(245, 197, 66, 0.18) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px;
+    }
+    a { text-decoration: none; color: inherit; }
+
+    /* Navbar */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(8, 8, 10, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 14px 6%;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-main { font-family: 'Cinzel', serif; font-size: 1.3rem; font-weight: 700; color: #fff; letter-spacing: 1px; }
+    .brand-sub { font-size: 0.78rem; color: var(--gold); font-style: italic; }
+    nav { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+    nav a { font-size: 0.88rem; color: var(--muted); transition: 0.2s; }
+    nav a:hover { color: var(--gold); }
+    .nav-btns { display: flex; gap: 10px; align-items: center; }
+    .btn-gold {
+      background: var(--gold); color: #0b0b0e;
+      padding: 9px 18px; border-radius: 8px;
+      font-weight: 700; font-size: 0.86rem; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-gold:hover { background: #ffd45c; }
+    .btn-outline {
+      background: transparent; color: var(--text);
+      border: 1px solid var(--border-soft);
+      padding: 9px 18px; border-radius: 8px;
+      font-weight: 600; font-size: 0.86rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* Hero Section */
+    .hero {
+      max-width: 1240px; margin: 0 auto;
+      padding: 70px 6% 80px;
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center;
+    }
+    @media (max-width: 900px) { .hero { grid-template-columns: 1fr; text-align: center; } .hero-actions { justify-content: center; } }
+    .demo-mockup {
+      background: #141418;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.7), 0 0 40px rgba(245, 197, 66, 0.08);
+    }
+    .mockup-top {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px; font-size: 0.75rem; color: var(--muted);
+    }
+    .pill-gold {
+      background: rgba(245, 197, 66, 0.14); color: var(--gold);
+      border: 1px solid var(--border);
+      padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600;
+    }
+    .mockup-book {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: #0a0a0c; border-radius: 10px; padding: 10px; margin-bottom: 14px;
+    }
+    .mockup-page {
+      aspect-ratio: 3 / 4; border-radius: 6px; overflow: hidden;
+      background: linear-gradient(135deg, #2b1d14, #141210);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border: 1px solid rgba(245, 197, 66, 0.25); text-align: center; padding: 12px;
+    }
+    .mockup-page img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
+    .find-box {
+      background: #1c1c22; border: 1px solid var(--border-soft);
+      border-radius: 12px; padding: 12px; display: flex; gap: 8px; flex-wrap: wrap;
+    }
+    .find-box input {
+      flex: 1; min-width: 140px; background: #0c0c0f; border: 1px solid var(--border-soft);
+      color: #fff; padding: 9px 12px; border-radius: 8px; font-size: 0.85rem;
+    }
+    .hero-copy .pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    @media (max-width: 900px) { .hero-copy .pills { justify-content: center; } }
+    .hero-copy h1 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(2rem, 3.8vw, 3rem);
+      line-height: 1.18; margin-bottom: 16px;
+    }
+    .hero-copy p { color: var(--muted); font-size: 1rem; margin-bottom: 26px; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .hero-stats { font-size: 0.84rem; color: var(--muted); }
+    .hero-stats strong { color: #fff; }
+
+    /* Sections */
+    section { max-width: 1200px; margin: 0 auto; padding: 72px 6%; }
+    .sec-label { color: var(--gold); font-size: 0.75rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+    .sec-head { text-align: center; margin-bottom: 44px; }
+    .sec-head h2 { font-family: 'Cinzel', serif; font-size: clamp(1.6rem, 3vw, 2.2rem); margin-bottom: 8px; }
+    .sec-head p { color: var(--muted); font-size: 0.95rem; }
+
+    /* 6-Card Feature Grid */
+    .feat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
+    .feat-card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px; padding: 26px;
+      transition: 0.25s;
+    }
+    .feat-card:hover { border-color: var(--gold); transform: translateY(-3px); }
+    .feat-icon {
+      width: 42px; height: 42px; border-radius: 10px;
+      background: rgba(245, 197, 66, 0.12); color: var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; margin-bottom: 16px; border: 1px solid var(--border);
+    }
+    .feat-card h3 { font-size: 1.08rem; margin-bottom: 8px; }
+    .feat-card p { color: var(--muted); font-size: 0.88rem; }
+
+    /* Pricing */
+    .price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 22px; }
+    .price-card {
+      background: var(--surface); border: 1px solid var(--border-soft);
+      border-radius: 16px; padding: 30px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .price-card.featured {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, #1b1811 0%, #121216 100%);
+    }
+    .price-val { font-size: 2rem; font-weight: 800; color: var(--gold); margin: 10px 0 4px; }
+    .price-sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 18px; }
+    .price-list { list-style: none; color: var(--muted); font-size: 0.88rem; margin-bottom: 24px; }
+    .price-list li { margin-bottom: 9px; padding-left: 18px; position: relative; }
+    .price-list li::before { content: "✓"; color: var(--gold); position: absolute; left: 0; font-weight: 700; }
+
+    /* Testimonials */
+    .review-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .review-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 24px;
+    }
+    .stars { color: var(--gold); font-size: 0.95rem; margin-bottom: 10px; letter-spacing: 2px; }
+    .review-card p { font-size: 0.9rem; color: #e4e4ea; margin-bottom: 16px; }
+    .review-author strong { display: block; font-size: 0.9rem; }
+    .review-author span { font-size: 0.78rem; color: var(--muted); }
+
+    /* FAQ */
+    .faq-list { max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    details {
+      background: var(--surface); border: 1px solid var(--border-soft);
+      border-radius: 10px; padding: 16px 20px; cursor: pointer;
+    }
+    summary { font-weight: 600; font-size: 0.95rem; color: #fff; }
+    details p { color: var(--muted); font-size: 0.88rem; margin-top: 10px; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-soft);
+      background: #0a0a0d;
+      padding: 50px 6% 30px;
+    }
+    .footer-grid {
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: 30px;
+    }
+    @media (max-width: 800px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 520px) { .footer-grid { grid-template-columns: 1fr; } }
+    footer h4 { color: var(--gold); font-size: 0.9rem; margin-bottom: 12px; }
+    footer a, footer p { display: block; color: var(--muted); font-size: 0.85rem; margin-bottom: 8px; }
+    footer a:hover { color: var(--gold); }
+    .copy { text-align: center; color: var(--muted); font-size: 0.78rem; margin-top: 34px; padding-top: 20px; border-top: 1px solid var(--border-soft); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span class="brand-main">The Wed Fusion</span>
+      <span class="brand-sub">Studio Partner</span>
+    </div>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="flipbook.html">QR Generator</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-btns">
+      <a class="btn-outline" href="https://wa.me/918770326126?text=Hello%2C%20I%20already%20have%20a%20Studio%20License%20Key." target="_blank">Login</a>
+      <a class="btn-gold" href="https://wa.me/918770326126?text=Hello%2C%20I%20want%20a%20Free%20Trial%20for%20White-Label%203D%20Flipbook%20%26%20Photo%20Selection." target="_blank">Join Free Trial</a>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="demo-mockup">
+      <div class="mockup-top">
+        <span class="pill-gold">DEMO BOOK • 3D FLIP</span>
+        <span>FULL HD • MOBILE READY</span>
+      </div>
+      <div class="mockup-book">
+        <div class="mockup-page">
+          <div style="color: var(--gold); font-family: 'Cinzel', serif; font-size: 1.05rem;">YOUR STUDIO</div>
+          <div style="font-size: 0.72rem; color: var(--muted); margin-top: 4px;">White-Label Cover</div>
+        </div>
+        <div class="mockup-page">
+          <img src="sheet-01.jpg" alt="Sample Wedding Sheet" onerror="this.style.display='none';">
+        </div>
+      </div>
+      <div class="find-box">
+        <input type="text" id="licenseInput" placeholder="Enter your Studio License Key..." />
+        <button class="btn-gold" onclick="openWithKey()">Open Portal</button>
+      </div>
+    </div>
+
+    <div class="hero-copy">
+      <div class="pills">
+        <span class="pill-gold">LIFETIME QR ALBUM</span>
+        <span class="pill-gold">WHITE-LABEL FOR STUDIOS</span>
+      </div>
+      <h1>Your Studio. Your QR. Cinematic 3D Flipbooks.</h1>
+      <p>Apne clients ko Google Drive link bhejne ki jagah ek branded <strong>3D Flipbook + QR Card</strong> aur <strong>Online Photo Selection Portal</strong> dein — poora aapke apne Studio Name aur Logo ke saath.</p>
+      <div class="hero-actions">
+        <a class="btn-gold" href="flipbook.html">Open Live Demo →</a>
+        <a class="btn-outline" href="https://wa.me/918770326126?text=Hello%2C%20I%20want%20to%20activate%20a%20Studio%20License." target="_blank">Get License Key</a>
+      </div>
+      <div class="hero-stats">
+        Built for <strong>Wedding Photographers &amp; Photo Labs</strong> • Your own Google Drive storage
+      </div>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="sec-head">
+      <div class="sec-label">EVERYTHING INCLUDED</div>
+      <h2>A complete digital delivery kit for your studio</h2>
+      <p>Zero server tension — connect your own Google Drive folder and share instantly</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card">
+        <div class="feat-icon">📖</div>
+        <h3>Cinematic 3D Flipbook</h3>
+        <p>Smooth page-turn animation mobile aur desktop par — sirf ek Drive folder link paste karte hi album ready.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">▦</div>
+        <h3>Branded QR Codes</h3>
+        <p>Album box aur cover par lagane ke liye black-and-gold luxury QR card download karein — scan karte hi flipbook khulega.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🖼️</div>
+        <h3>Client Photo Selection</h3>
+        <p>Clients mobile se bina raw file download kiye favorite photos select kar sakte hain — final list seedha WhatsApp par.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">★</div>
+        <h3>100% Your Branding</h3>
+        <p>Har flipbook aur QR card par sirf aapka Studio Name, Logo aur Contact number dikhega.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">☁️</div>
+        <h3>Your Own Drive Storage</h3>
+        <p>Saari photos aapke khud ke Google Drive me safe rehti hain — koi extra cloud storage charge nahi.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">♾️</div>
+        <h3>Unlimited Albums (Pro)</h3>
+        <p>Wedding season me jitne chahein utne client flipbooks aur QR links banayein — bina per-album tension ke.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="sec-head">
+      <div class="sec-label">SIMPLE PLANS</div>
+      <h2>Transparent pricing for photographers</h2>
+      <p>Start with 1 event or unlock unlimited access for the entire wedding season</p>
+    </div>
+    <div class="price-grid">
+      <div class="price-card">
+        <div>
+          <h3>Trial / Per-Event</h3>
+          <div class="price-val">₹249</div>
+          <div class="price-sub">per wedding event</div>
+          <ul class="price-list">
+            <li>1 3D Flipbook + Branded QR</li>
+            <li>Online Photo Selection Link</li>
+            <li>Your Studio Name &amp; Contact</li>
+          </ul>
+        </div>
+        <a class="btn-outline" style="justify-content:center;" href="https://wa.me/918770326126?text=Hello%2C%20I%20want%20the%20Per-Event%20(Rs%20249)%20plan." target="_blank">Start on WhatsApp</a>
+      </div>
+      <div class="price-card featured">
+        <div>
+          <span class="pill-gold">MOST POPULAR</span>
+          <h3 style="margin-top:8px;">Yearly Studio Pro</h3>
+          <div class="price-val">₹4,999</div>
+          <div class="price-sub">per year (best value)</div>
+          <ul class="price-list">
+            <li>Unlimited 3D Flipbooks &amp; QR Cards</li>
+            <li>Unlimited Client Photo Selection</li>
+            <li>Full White-Label (Logo + Name)</li>
+            <li>Priority WhatsApp Support</li>
+          </ul>
+        </div>
+        <a class="btn-gold" style="justify-content:center;" href="https://wa.me/918770326126?text=Hello%2C%20I%20want%20the%20Yearly%20Studio%20Pro%20(Rs%204999)%20plan." target="_blank">Get Yearly Pro →</a>
+      </div>
+      <div class="price-card">
+        <div>
+          <h3>Monthly Studio</h3>
+          <div class="price-val">₹899</div>
+          <div class="price-sub">per month</div>
+          <ul class="price-list">
+            <li>Up to 15 Flipbooks + QR Codes</li>
+            <li>Unlimited Photo Selection</li>
+            <li>White-Label Studio Branding</li>
+          </ul>
+        </div>
+        <a class="btn-outline" style="justify-content:center;" href="https://wa.me/918770326126?text=Hello%2C%20I%20want%20the%20Monthly%20Studio%20(Rs%20899)%20plan." target="_blank">Start Monthly</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="reviews">
+    <div class="sec-head">
+      <div class="sec-label">FEEDBACK</div>
+      <h2>Loved by photographers &amp; studios</h2>
+    </div>
+    <div class="review-grid">
+      <div class="review-card">
+        <div class="stars">★★★★★</div>
+        <p>"Clients ko printed QR scan karke apna 3D album dekhna bahut pasand aaya. Ab Google Drive folder bhejne ki zaroorat nahi padti."</p>
+        <div class="review-author"><strong>Partner Studio</strong><span>Wedding Photographer • Korba</span></div>
+      </div>
+      <div class="review-card">
+        <div class="stars">★★★★★</div>
+        <p>"Photo selection portal se mera ghanton ka kaam bach gaya. Clients mobile se hi numbers select karke WhatsApp kar dete hain."</p>
+        <div class="review-author"><strong>Local Photo Studio</strong><span>Candid &amp; Album Specialist • Bilaspur</span></div>
+      </div>
+      <div class="review-card">
+        <div class="stars">★★★★★</div>
+        <p>"Apne studio ke naam aur logo ke saath white-label QR card dene se brand value alag hi level par lagti hai."</p>
+        <div class="review-author"><strong>Album Lab Partner</strong><span>12×36 Design &amp; Print • Raipur</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="sec-head">
+      <div class="sec-label">FAQ</div>
+      <h2>Common Questions</h2>
+    </div>
+    <div class="faq-list">
+      <details>
+        <summary>Kya mere clients ko "The Wed Fusion" ka naam dikhega?</summary>
+        <p>Nahi. White-label license ke saath aapke clients ko sirf aapke studio ka naam, logo aur WhatsApp contact dikhega.</p>
+      </details>
+      <details>
+        <summary>Photos kahan save hongi — kya mujhe extra storage lena hoga?</summary>
+        <p>Photos aapke khud ke Google Drive folder me hi rahengi. Isse aapka data 100% aapke control me rehta hai aur koi extra storage charge nahi lagta.</p>
+      </details>
+      <details>
+        <summary>Kya QR code album box par print karne ke baad kaam karega?</summary>
+        <p>Haan, High-Resolution Gold/Black QR PNG card download karke aap seedha album box ya back cover par print kar sakte hain.</p>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <div class="brand-main" style="margin-bottom:8px;">The Wed Fusion</div>
+        <p>White-Label 3D Flipbooks, Branded QR Codes &amp; Client Photo Selection for Wedding Photographers.</p>
+      </div>
+      <div>
+        <h4>Product</h4>
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="flipbook.html">QR Generator</a>
+      </div>
+      <div>
+        <h4>Studio</h4>
+        <a href="index.html">Main Portfolio</a>
+        <a href="#faq">FAQ</a>
+        <a href="#reviews">Reviews</a>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <p>+91 87703 26126</p>
+        <p>Korba, Chhattisgarh</p>
+        <a class="btn-gold" style="margin-top:8px;" href="https://wa.me/918770326126" target="_blank">WhatsApp Us</a>
+      </div>
+    </div>
+    <div class="copy">© 2026 The Wed Fusion • Studio Partner Portal. All rights reserved.</div>
+  </footer>
+
+  <script>
+    function openWithKey() {
+      const key = document.getElementById('licenseInput').value.trim();
+      if (!key) {
+        alert('Please enter your Studio License Key');
+        return;
+      }
+      window.location.href = `studio-flipbook.html?key=${encodeURIComponent(key)}`;
+    }
+  </script>
+</body>
+</html>
