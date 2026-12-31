@@ -128,6 +128,21 @@
     .sec-head h2 { font-family: 'Cinzel', serif; font-size: clamp(1.6rem, 3vw, 2.2rem); margin-bottom: 8px; }
     .sec-head p { color: var(--muted); font-size: 0.95rem; }
 
+    /* How It Works Steps */
+    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+    .step-card {
+      background: linear-gradient(180deg, #161512 0%, #121216 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 26px; position: relative;
+    }
+    .step-num {
+      display: inline-block; background: var(--gold); color: #0b0b0e;
+      font-weight: 800; font-size: 0.78rem; padding: 3px 10px;
+      border-radius: 20px; margin-bottom: 14px; letter-spacing: 0.5px;
+    }
+    .step-card h3 { font-size: 1.08rem; margin-bottom: 8px; color: #fff; }
+    .step-card p { color: var(--muted); font-size: 0.88rem; }
+
     /* 6-Card Feature Grid */
     .feat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
     .feat-card {
@@ -221,6 +236,7 @@
       <span class="brand-sub">Studio Partner</span>
     </div>
     <nav>
+      <a href="#how-it-works">How It Works</a>
       <a href="#features">Features</a>
       <a href="#pricing">Pricing</a>
       <a href="flipbook.html">QR Generator</a>
@@ -274,6 +290,44 @@
     </div>
   </div>
 
+  <!-- How It Works Section -->
+  <section id="how-it-works">
+    <div class="sec-head">
+      <div class="sec-label">STUDIO GUIDE</div>
+      <h2>How It Works (3 Simple Steps)</h2>
+      <p>Bina kisi technical knowledge ke 2 minute me apna client portal shuru karein</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">STEP 1</div>
+        <h3>Enter License Key</h3>
+        <p>Upar box me apni <strong>Studio License Key</strong> daalein (demo ke liye <strong>DEMO2027</strong>) aur <strong>Photo Selection</strong> ya <strong>3D Flipbook</strong> par click karein.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">STEP 2</div>
+        <h3>Paste Drive Link &amp; Share</h3>
+        <p>Apne Google Drive folder ka link paste karke <strong>Client Link</strong> banayein aur WhatsApp par client ko bhej dein. Client mobile se photos choose karke Submit kar dega.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">STEP 3</div>
+        <h3>Auto-Copy Original HD</h3>
+        <p>Drive folder me <strong>Selected</strong> folder aur <strong>Selection_List.txt</strong> apne aap ban jayegi. Original HD photos 1 click me alag karne ke liye niche <strong>.bat Tool</strong> download karein.</p>
+      </div>
+    </div>
+
+    <!-- Original HD Photos Auto-Copy Tool -->
+    <div style="background:#181715; border:1px solid rgba(245,197,66,0.35); padding:26px; border-radius:14px; margin-top:26px; text-align:center;">
+      <span class="pill-gold">FREE STUDIO UTILITY</span>
+      <h3 style="color:var(--gold); margin:10px 0 6px; font-size:1.18rem;">HD Photo Auto-Copy Tool (For PC)</h3>
+      <p style="color:var(--muted); font-size:0.88rem; max-width:650px; margin:0 auto 16px;">
+        <strong>Selection_List.txt</strong> aur is <strong>.bat</strong> file ko apne Original Photos folder me daalkar double-click karein — saari selected original photos apne aap <strong>Selected_HD</strong> folder me copy ho jayengi.
+      </p>
+      <button type="button" onclick="downloadBatTool()" class="btn-gold">
+        Download Auto-Copy Tool (.bat) ↓
+      </button>
+    </div>
+  </section>
+
   <section id="features">
     <div class="sec-head">
       <div class="sec-label">EVERYTHING INCLUDED</div>
@@ -311,18 +365,6 @@
         <h3>Unlimited Albums (Pro)</h3>
         <p>Wedding season me jitne chahein utne client flipbooks aur QR links banayein — bina per-album tension ke.</p>
       </div>
-    </div>
-
-    <!-- Original HD Photos Auto-Copy Tool -->
-    <div style="background:#181715; border:1px solid rgba(245,197,66,0.35); padding:26px; border-radius:14px; margin-top:32px; text-align:center;">
-      <span class="pill-gold">FREE STUDIO UTILITY</span>
-      <h3 style="color:var(--gold); margin:10px 0 6px; font-size:1.18rem;">HD Photo Auto-Copy Tool (For PC)</h3>
-      <p style="color:var(--muted); font-size:0.88rem; max-width:620px; margin:0 auto 16px;">
-        Client ki <strong>Selection_List.txt</strong> se apni original high-res photos 1 click me alag folder (<strong>Selected_HD</strong>) me copy karein — bina manual search ke.
-      </p>
-      <button type="button" onclick="downloadBatTool()" class="btn-gold">
-        Download Auto-Copy Tool (.bat) ↓
-      </button>
     </div>
   </section>
 
@@ -444,6 +486,7 @@
       </div>
       <div>
         <h4>Product</h4>
+        <a href="#how-it-works">How It Works</a>
         <a href="#features">Features</a>
         <a href="#pricing">Pricing</a>
         <a href="flipbook.html">QR Generator</a>
