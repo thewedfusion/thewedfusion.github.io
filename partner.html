@@ -226,6 +226,44 @@
     footer a, footer p { display: block; color: var(--muted); font-size: 0.85rem; margin-bottom: 8px; }
     footer a:hover { color: var(--gold); }
     .copy { text-align: center; color: var(--muted); font-size: 0.78rem; margin-top: 34px; padding-top: 20px; border-top: 1px solid var(--border-soft); }
+
+    /* UPI Payment Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0; z-index: 999;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(6px);
+      align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-box {
+      background: #141418;
+      border: 1px solid var(--gold);
+      border-radius: 16px;
+      max-width: 400px; width: 100%;
+      padding: 24px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.85);
+    }
+    .modal-close {
+      position: absolute; top: 12px; right: 14px;
+      background: transparent; border: none; color: var(--muted);
+      font-size: 1.4rem; cursor: pointer;
+    }
+    .modal-close:hover { color: #fff; }
+    .qr-wrap {
+      background: #0c0c0f;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 14px auto;
+      max-width: 240px;
+    }
+    .qr-wrap img { width: 100%; border-radius: 8px; display: block; }
+    .modal-note {
+      font-size: 0.8rem; color: var(--muted); margin-bottom: 14px;
+    }
   </style>
 </head>
 <body>
@@ -398,7 +436,7 @@
             <li>Your Studio Name &amp; Contact</li>
           </ul>
         </div>
-        <a class="btn-outline" style="justify-content:center;" href="https://wa.me/918770326126?text=Hello%2C%20I%20want%20the%20Single%20Event%20Pass%20(Rs%2049)." target="_blank">Try for ₹49 on WhatsApp</a>
+        <button type="button" class="btn-outline" style="justify-content:center; width:100%;" onclick="openPaymentModal('Single Event Pass', '₹49')">Pay ₹49 via PhonePe / UPI</button>
       </div>
 
       <div class="price-card featured">
@@ -414,7 +452,7 @@
             <li>Priority WhatsApp Support</li>
           </ul>
         </div>
-        <a class="btn-gold" style="justify-content:center;" href="https://wa.me/918770326126?text=Hello%2C%20I%20want%20the%20Launch%20Offer%20Yearly%20Studio%20Pro%20(Rs%20999)%20plan." target="_blank">Claim ₹999 Offer →</a>
+        <button type="button" class="btn-gold" style="justify-content:center; width:100%;" onclick="openPaymentModal('Yearly Studio Pro', '₹999')">Pay ₹999 via PhonePe / UPI →</button>
       </div>
 
       <div class="price-card">
@@ -428,7 +466,7 @@
             <li>White-Label Studio Branding</li>
           </ul>
         </div>
-        <a class="btn-outline" style="justify-content:center;" href="https://wa.me/918770326126?text=Hello%2C%20I%20want%20the%20Monthly%20Studio%20(Rs%20199)%20plan." target="_blank">Start Monthly</a>
+        <button type="button" class="btn-outline" style="justify-content:center; width:100%;" onclick="openPaymentModal('Monthly Studio', '₹199')">Pay ₹199 via PhonePe / UPI</button>
       </div>
     </div>
   </section>
@@ -507,6 +545,24 @@
     <div class="copy">© 2026 The Wed Fusion • Studio Partner Portal. All rights reserved.</div>
   </footer>
 
+  <!-- UPI Payment Modal -->
+  <div id="paymentModal" class="modal-overlay" onclick="closeModalOutside(event)">
+    <div class="modal-box">
+      <button type="button" class="modal-close" onclick="closePaymentModal()">&times;</button>
+      <span class="pill-gold">SCAN &amp; PAY VIA UPI</span>
+      <h3 id="modalPlanName" style="margin-top:10px; font-size:1.2rem; color:#fff;">Yearly Studio Pro</h3>
+      <div id="modalPlanPrice" style="font-size:1.8rem; font-weight:800; color:var(--gold); margin:4px 0;">₹999</div>
+      <div class="qr-wrap">
+        <img src="upi-qr.png" alt="PhonePe QR - Awadhesh Kumar Rathore" />
+      </div>
+      <div style="font-size:0.86rem; font-weight:600; color:#fff; margin-bottom:6px;">AWADHESH KUMAR RATHORE</div>
+      <p class="modal-note">Kisi bhi UPI App (PhonePe, GPay, Paytm) se scan karke payment karein, fir niche button dabakar WhatsApp par screenshot bhej dein.</p>
+      <a id="modalWhatsAppBtn" class="btn-gold" style="width:100%; justify-content:center;" href="#" target="_blank">
+        I Have Paid — Send Screenshot on WhatsApp
+      </a>
+    </div>
+  </div>
+
   <script>
     const PHOTO_SELECTION_URL = 'https://script.google.com/macros/s/AKfycbxFTwN23Ce0bkcGtEQGAcTYZfKChCJDg3l5mISzm8ohE9OkTMwq-Pm8NQeO9K1pBqTnjA/exec';
 
@@ -526,6 +582,22 @@
         return;
       }
       window.open(`${PHOTO_SELECTION_URL}?key=${encodeURIComponent(key)}`, '_blank');
+    }
+
+    function openPaymentModal(planName, price) {
+      document.getElementById('modalPlanName').textContent = planName;
+      document.getElementById('modalPlanPrice').textContent = price;
+      const msg = `Hello, maine ${planName} (${price}) ke liye PhonePe/UPI payment kar diya hai. Screenshot attach kar raha hoon — please meri Studio License Key active kar dein.`;
+      document.getElementById('modalWhatsAppBtn').href = `https://wa.me/918770326126?text=${encodeURIComponent(msg)}`;
+      document.getElementById('paymentModal').classList.add('active');
+    }
+
+    function closePaymentModal() {
+      document.getElementById('paymentModal').classList.remove('active');
+    }
+
+    function closeModalOutside(e) {
+      if (e.target.id === 'paymentModal') closePaymentModal();
     }
 
     function downloadBatTool() {
