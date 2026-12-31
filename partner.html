@@ -312,6 +312,18 @@
         <p>Wedding season me jitne chahein utne client flipbooks aur QR links banayein — bina per-album tension ke.</p>
       </div>
     </div>
+
+    <!-- Original HD Photos Auto-Copy Tool -->
+    <div style="background:#181715; border:1px solid rgba(245,197,66,0.35); padding:26px; border-radius:14px; margin-top:32px; text-align:center;">
+      <span class="pill-gold">FREE STUDIO UTILITY</span>
+      <h3 style="color:var(--gold); margin:10px 0 6px; font-size:1.18rem;">HD Photo Auto-Copy Tool (For PC)</h3>
+      <p style="color:var(--muted); font-size:0.88rem; max-width:620px; margin:0 auto 16px;">
+        Client ki <strong>Selection_List.txt</strong> se apni original high-res photos 1 click me alag folder (<strong>Selected_HD</strong>) me copy karein — bina manual search ke.
+      </p>
+      <button type="button" onclick="downloadBatTool()" class="btn-gold">
+        Download Auto-Copy Tool (.bat) ↓
+      </button>
+    </div>
   </section>
 
   <section id="pricing">
@@ -471,6 +483,34 @@
         return;
       }
       window.open(`${PHOTO_SELECTION_URL}?key=${encodeURIComponent(key)}`, '_blank');
+    }
+
+    function downloadBatTool() {
+      const batCode = `@echo off
+title The Wed Fusion - Auto Copy Selected HD Photos
+echo Searching for Selection_List.txt...
+if not exist "Selection_List.txt" (
+  echo ERROR: Selection_List.txt is folder me nahi mili!
+  echo Kripya Selection_List.txt aur ye .bat file apne Original Photos wale folder me rakhein.
+  pause
+  exit
+)
+mkdir "Selected_HD" 2>nul
+for /f "usebackq delims=" %%f in ("Selection_List.txt") do (
+  if exist "%%f" (
+    copy /Y "%%f" "Selected_HD\\" >nul
+    echo Copied: %%f
+  )
+)
+echo.
+echo DONE! Saari selected original photos "Selected_HD" folder me copy ho gayi hain.
+pause`;
+
+      const blob = new Blob([batCode], { type: 'text/plain' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'TWF_AutoCopy_Selected.bat';
+      a.click();
     }
   </script>
 </body>
