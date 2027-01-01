@@ -193,6 +193,7 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 16px;
+      scroll-margin-top: 90px;
     }
     .price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 22px; }
     .price-card {
@@ -303,7 +304,7 @@
     </nav>
     <div class="nav-btns">
       <a class="btn-outline" href="#licenseInput">Login</a>
-      <button type="button" class="btn-gold" onclick="startOneTimeDemo()">Try Free Demo</button>
+      <a class="btn-gold" href="#free-trial">Try Free Demo</a>
     </div>
   </header>
 
@@ -452,7 +453,7 @@
     </div>
 
     <!-- Free Trial Offer Banner -->
-    <div class="free-trial-banner">
+    <div class="free-trial-banner" id="free-trial">
       <div>
         <span class="pill-gold">FREE TRIAL OFFER</span>
         <h3 style="margin-top: 8px; font-size: 1.2rem;">Try 1 Album Free — <span style="color: var(--gold);">₹0</span></h3>
