@@ -303,7 +303,7 @@
     </nav>
     <div class="nav-btns">
       <a class="btn-outline" href="#licenseInput">Login</a>
-      <a class="btn-gold" href="https://wa.me/918770326126?text=Hello%2C%20I%20want%20to%20start%20the%207-Day%20Free%20Trial%20for%20my%20studio." target="_blank">Join Free Trial</a>
+      <button type="button" class="btn-gold" onclick="startOneTimeDemo()">Try Free Demo</button>
     </div>
   </header>
 
@@ -448,17 +448,20 @@
     <div class="sec-head">
       <div class="sec-label">LAUNCH OFFERS &amp; PLANS</div>
       <h2>Pocket-friendly pricing for studios</h2>
-      <p>Try it free for 7 days, test a single wedding for ₹49, or lock in the ₹999 yearly offer</p>
+      <p>Try it free for 1 album, test a single wedding for ₹49, or lock in the ₹999 yearly offer</p>
     </div>
 
     <!-- Free Trial Offer Banner -->
     <div class="free-trial-banner">
       <div>
         <span class="pill-gold">FREE TRIAL OFFER</span>
-        <h3 style="margin-top: 8px; font-size: 1.2rem;">Try Free for 7 Days — <span style="color: var(--gold);">₹0</span></h3>
-        <p style="color: var(--muted); font-size: 0.88rem; margin-top: 4px;">1 Demo 3D Flipbook + Branded QR + Client Photo Selection test karein — bina kisi payment ke.</p>
+        <h3 style="margin-top: 8px; font-size: 1.2rem;">Try 1 Album Free — <span style="color: var(--gold);">₹0</span></h3>
+        <p style="color: var(--muted); font-size: 0.88rem; margin-top: 4px;">1 Demo 3D Flipbook + Branded QR test karein — bina kisi payment ke (1 Gmail par sirf 1 baar).</p>
       </div>
-      <a class="btn-gold" href="https://wa.me/918770326126?text=Hello%2C%20I%20want%20to%20start%20the%207-Day%20Free%20Trial%20for%20my%20studio." target="_blank">Start Free Trial →</a>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button type="button" class="btn-gold" onclick="startOneTimeDemo()">Try 1-Time Free Demo →</button>
+        <a class="btn-outline" href="https://wa.me/918770326126?text=Hello%2C%20I%20want%20to%20start%20the%207-Day%20Free%20Trial%20for%20my%20studio." target="_blank">Ask on WhatsApp</a>
+      </div>
     </div>
 
     <div class="price-grid">
@@ -602,6 +605,7 @@
   </div>
 
   <script>
+    const LICENSE_API_URL = 'https://script.google.com/macros/s/AKfycbzyCKaKILra923RGvz9bZEiEXkXo7qCSw-d1TFglLX66Y325ISG8SBhrewfqXZEKWA/exec';
     const PHOTO_SELECTION_URL = 'https://script.google.com/macros/s/AKfycbxFTwN23Ce0bkcGtEQGAcTYZfKChCJDg3l5mISzm8ohE9OkTMwq-Pm8NQeO9K1pBqTnjA/exec';
     let verifiedEmail = '';
 
@@ -624,6 +628,29 @@
       const badge = document.getElementById('googleUserBadge');
       badge.style.display = 'block';
       badge.textContent = '✓ Signed in as: ' + verifiedEmail;
+    }
+
+    async function startOneTimeDemo() {
+      if (!verifiedEmail) {
+        alert('Pehle upar "Continue with Google" button se apna Gmail sign in karein.');
+        document.getElementById('licenseInput').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      try {
+        const res = await fetch(`${LICENSE_API_URL}?action=trial&email=${encodeURIComponent(verifiedEmail)}`);
+        const data = await res.json();
+
+        if (!data.valid) {
+          alert(data.message || 'Aapka 1-time Free Trial use ho chuka hai. Continue karne ke liye plan select karein.');
+          openPaymentModal('Yearly Studio Pro', '₹999');
+          return;
+        }
+
+        window.location.href = `studio-flipbook.html?key=${encodeURIComponent(data.key || 'DEMO2027')}&email=${encodeURIComponent(verifiedEmail)}`;
+      } catch (err) {
+        alert('Server se connect nahi ho paya. Thodi der baad try karein.');
+      }
     }
 
     function openFlipbookWithKey() {
