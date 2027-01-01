@@ -313,6 +313,7 @@
   <script>
     const LICENSE_API_URL = 'https://script.google.com/macros/s/AKfycbzyCKaKILra923RGvz9bZEiEXkXo7qCSw-d1TFglLX66Y325ISG8SBhrewfqXZEKWA/exec';
     const DRIVE_API_URL   = 'https://script.google.com/macros/s/AKfycbzBJO_F_Z-zm42TWw7_9N815Q-jgYliQ8qVJ0KyOwBPaZB_W8qrmSn0RR3Vb8zc8daI/exec';
+    const TRIAL_STORAGE_KEY = 'twf_demo_album_used_v1';
 
     window.STUDIO_INFO = {
       key: '',
@@ -321,6 +322,25 @@
       whatsapp: '',
       logoUrl: ''
     };
+
+    function isTrialUser() {
+      return (window.STUDIO_INFO.key || '').toUpperCase() === 'DEMO2027';
+    }
+
+    function hasTrialBeenUsed() {
+      return localStorage.getItem(TRIAL_STORAGE_KEY) === 'true';
+    }
+
+    function markTrialUsed() {
+      if (isTrialUser()) {
+        localStorage.setItem(TRIAL_STORAGE_KEY, 'true');
+      }
+    }
+
+    function blockTrialAndRedirect() {
+      alert('Free Trial mein sirf 1 Album allowed hai! Unlimited albums ke liye apna plan activate karein.');
+      window.location.href = 'partner.html#pricing';
+    }
 
     function toggleGateKeyVisibility() {
       const input = document.getElementById('gateKeyInput');
@@ -516,6 +536,11 @@
     }
 
     async function buildFlipbook() {
+      if (isTrialUser() && hasTrialBeenUsed()) {
+        blockTrialAndRedirect();
+        return;
+      }
+
       const coverFile = document.getElementById('coverInput').files[0];
       const backFile = document.getElementById('backInput').files[0];
       const sheetFiles = Array.from(document.getElementById('sheetsInput').files)
@@ -620,6 +645,7 @@
       pageFlip.on('flip', updateCounter);
 
       statusEl.textContent = `3D Flipbook ready (${sheetFiles.length} sheets). Drag corners or click Next/Prev to flip.`;
+      markTrialUsed();
     }
 
     function nextPage() { if (pageFlip) pageFlip.flipNext(); }
@@ -961,6 +987,11 @@
       }
 
       genBtn.addEventListener('click', function () {
+        if (isTrialUser() && hasTrialBeenUsed()) {
+          blockTrialAndRedirect();
+          return;
+        }
+
         const raw = document.getElementById('twfDriveInput').value;
         const msg = document.getElementById('twfHelperMsg');
         const wrap = document.getElementById('twfResultWrap');
@@ -983,6 +1014,7 @@
         const qrInput = document.getElementById('qrText');
         if (qrInput) qrInput.value = clientUrl;
         if (typeof generateQR === 'function') generateQR();
+        markTrialUsed();
       });
 
       copyBtn.addEventListener('click', async function () {
