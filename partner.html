@@ -86,16 +86,18 @@
       padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600;
     }
     .mockup-book {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-      background: #0a0a0c; border-radius: 10px; padding: 10px; margin-bottom: 14px;
+      background: #0a0a0c;
+      border-radius: 10px;
+      padding: 6px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(245, 197, 66, 0.25);
     }
-    .mockup-page {
-      aspect-ratio: 3 / 4; border-radius: 6px; overflow: hidden;
-      background: linear-gradient(135deg, #2b1d14, #141210);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      border: 1px solid rgba(245, 197, 66, 0.25); text-align: center; padding: 12px;
+    .mockup-book video {
+      width: 100%;
+      border-radius: 8px;
+      display: block;
+      background: #0a0a0c;
     }
-    .mockup-page img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
     .find-box {
       background: #1c1c22; border: 1px solid var(--border-soft);
       border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
@@ -277,7 +279,7 @@
       <a href="#how-it-works">How It Works</a>
       <a href="#features">Features</a>
       <a href="#pricing">Pricing</a>
-      <a href="flipbook.html">QR Generator</a>
+      <a href="#licenseInput">QR Generator</a>
       <a href="#reviews">Reviews</a>
       <a href="#faq">FAQ</a>
     </nav>
@@ -294,13 +296,13 @@
         <span>FULL HD • MOBILE READY</span>
       </div>
       <div class="mockup-book">
-        <div class="mockup-page">
-          <div style="color: var(--gold); font-family: 'Cinzel', serif; font-size: 1.05rem;">YOUR STUDIO</div>
-          <div style="font-size: 0.72rem; color: var(--muted); margin-top: 4px;">White-Label Cover</div>
-        </div>
-        <div class="mockup-page">
-          <img src="sheet-01.jpg" alt="Sample Wedding Sheet" onerror="this.style.display='none';">
-        </div>
+        <video
+          src="demo-flipbook.mp4"
+          autoplay
+          muted
+          loop
+          playsinline>
+        </video>
       </div>
       <div class="find-box">
         <input type="text" id="licenseInput" placeholder="Enter your Studio License Key..." />
@@ -319,7 +321,7 @@
       <h1>Your Studio. Your QR. Cinematic 3D Flipbooks.</h1>
       <p>Apne clients ko Google Drive link bhejne ki jagah ek branded <strong>3D Flipbook + QR Card</strong> aur <strong>Online Photo Selection Portal</strong> dein — poora aapke apne Studio Name aur Logo ke saath.</p>
       <div class="hero-actions">
-        <a class="btn-gold" href="flipbook.html">Open Live Demo →</a>
+        <a class="btn-gold" href="#licenseInput">Enter License Key →</a>
         <a class="btn-outline" href="https://wa.me/918770326126?text=Hello%2C%20I%20want%20to%20activate%20a%20Studio%20License." target="_blank">Get License Key</a>
       </div>
       <div class="hero-stats">
@@ -527,7 +529,7 @@
         <a href="#how-it-works">How It Works</a>
         <a href="#features">Features</a>
         <a href="#pricing">Pricing</a>
-        <a href="flipbook.html">QR Generator</a>
+        <a href="#licenseInput">QR Generator</a>
       </div>
       <div>
         <h4>Studio</h4>
