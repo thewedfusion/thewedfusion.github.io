@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Wed Fusion | White-Label 3D Flipbook, QR & Photo Selection for Studios</title>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --bg: #08080a;
@@ -305,6 +306,21 @@
         </video>
       </div>
       <div class="find-box">
+        <div id="g_id_onload"
+             data-client_id="796076121991-fpt7p8h1ja2950711ot92rvfvjvmcvnq.apps.googleusercontent.com"
+             data-callback="handleGoogleLogin"
+             data-auto_prompt="false">
+        </div>
+        <div class="g_id_signin"
+             data-type="standard"
+             data-size="large"
+             data-theme="filled_black"
+             data-text="continue_with"
+             data-shape="rectangular"
+             data-width="320"
+             style="display:flex; justify-content:center; margin-bottom:6px;">
+        </div>
+        <div id="googleUserBadge" style="display:none; font-size:0.82rem; color:#f5c542; text-align:center; padding:6px; background:#141418; border-radius:8px; border:1px solid rgba(245,197,66,0.3);"></div>
         <input type="text" id="licenseInput" placeholder="Enter your Studio License Key..." />
         <div class="portal-btns">
           <button class="btn-gold" onclick="openFlipbookWithKey()">📖 3D Flipbook</button>
@@ -567,23 +583,41 @@
 
   <script>
     const PHOTO_SELECTION_URL = 'https://script.google.com/macros/s/AKfycbxFTwN23Ce0bkcGtEQGAcTYZfKChCJDg3l5mISzm8ohE9OkTMwq-Pm8NQeO9K1pBqTnjA/exec';
+    let verifiedEmail = '';
+
+    function handleGoogleLogin(response) {
+      const payload = JSON.parse(atob(response.credential.split('.')[1]));
+      verifiedEmail = (payload.email || '').toLowerCase().trim();
+
+      const badge = document.getElementById('googleUserBadge');
+      badge.style.display = 'block';
+      badge.textContent = '✓ Signed in as: ' + verifiedEmail;
+    }
 
     function openFlipbookWithKey() {
       const key = document.getElementById('licenseInput').value.trim();
+      if (!verifiedEmail) {
+        alert('Pehle "Continue with Google" button se apna Gmail verify karein.');
+        return;
+      }
       if (!key) {
         alert('Please enter your Studio License Key');
         return;
       }
-      window.location.href = `studio-flipbook.html?key=${encodeURIComponent(key)}`;
+      window.location.href = `studio-flipbook.html?key=${encodeURIComponent(key)}&email=${encodeURIComponent(verifiedEmail)}`;
     }
 
     function openSelectionWithKey() {
       const key = document.getElementById('licenseInput').value.trim();
+      if (!verifiedEmail) {
+        alert('Pehle "Continue with Google" button se apna Gmail verify karein.');
+        return;
+      }
       if (!key) {
         alert('Please enter your Studio License Key');
         return;
       }
-      window.open(`${PHOTO_SELECTION_URL}?key=${encodeURIComponent(key)}`, '_blank');
+      window.open(`${PHOTO_SELECTION_URL}?key=${encodeURIComponent(key)}&email=${encodeURIComponent(verifiedEmail)}`, '_blank');
     }
 
     function openPaymentModal(planName, price) {
