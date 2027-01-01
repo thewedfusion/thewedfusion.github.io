@@ -107,6 +107,23 @@
       width: 100%; background: #0c0c0f; border: 1px solid var(--border-soft);
       color: #fff; padding: 10px 12px; border-radius: 8px; font-size: 0.85rem;
     }
+    .pw-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .pw-toggle {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: #9e9eab;
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+      padding: 4px;
+    }
     .portal-btns {
       display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
     }
@@ -321,7 +338,10 @@
              style="display:flex; justify-content:center; margin-bottom:6px;">
         </div>
         <div id="googleUserBadge" style="display:none; font-size:0.82rem; color:#f5c542; text-align:center; padding:6px; background:#141418; border-radius:8px; border:1px solid rgba(245,197,66,0.3);"></div>
-        <input type="text" id="licenseInput" placeholder="Enter your Studio License Key..." />
+        <div class="pw-wrap">
+          <input type="password" id="licenseInput" placeholder="Enter your Studio License Key..." style="padding-right: 42px; color: #fff; background: #0c0c0f;" />
+          <button type="button" onclick="toggleLicenseVisibility()" id="toggleKeyBtn" class="pw-toggle" title="Show/Hide License Key">👁️</button>
+        </div>
         <div class="portal-btns">
           <button class="btn-gold" onclick="openFlipbookWithKey()">📖 3D Flipbook</button>
           <button class="btn-outline" onclick="openSelectionWithKey()">🖼️ Photo Selection</button>
@@ -584,6 +604,18 @@
   <script>
     const PHOTO_SELECTION_URL = 'https://script.google.com/macros/s/AKfycbxFTwN23Ce0bkcGtEQGAcTYZfKChCJDg3l5mISzm8ohE9OkTMwq-Pm8NQeO9K1pBqTnjA/exec';
     let verifiedEmail = '';
+
+    function toggleLicenseVisibility() {
+      const input = document.getElementById('licenseInput');
+      const btn = document.getElementById('toggleKeyBtn');
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = '🙈';
+      } else {
+        input.type = 'password';
+        btn.textContent = '👁️';
+      }
+    }
 
     function handleGoogleLogin(response) {
       const payload = JSON.parse(atob(response.credential.split('.')[1]));
